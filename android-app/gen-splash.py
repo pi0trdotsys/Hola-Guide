@@ -1,14 +1,15 @@
-"""Generuje splash screen z brandingiem NullPointerStudio (future-tech minimalism).
-Układ: granatowe tło + siatka + znak null pointer (cyan) + wordmark + podpis studio.
+"""Generuje splash screen z brandingiem Hola Guide (hiszpański wachlarz).
+Układ: granatowe tło + siatka + wachlarz (abanico) + wordmark + podtytuł + stopka.
 Pobiera wymiary wszystkich istniejących splash.png i renderuje z proporcjonalnym skalowaniem.
 """
 import os
 from PIL import Image, ImageDraw, ImageFont
 
 NAVY = (11, 16, 23, 255)
-CYAN = (77, 212, 224, 255)
+RED = (198, 11, 30, 255)
 GOLD = (255, 196, 0, 255)
-TEXT_SOFT = (200, 214, 226, 255)
+WOOD = (224, 180, 124, 255)
+TEXT_SOFT = (232, 240, 247, 255)
 MUTED = (150, 166, 180, 255)
 
 RES = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +27,7 @@ def find_splash_files(base):
 
 def load_font(size):
     candidates = [
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
         "/System/Library/Fonts/Supplemental/Arial.ttf",
         "/System/Library/Fonts/Supplemental/Helvetica.ttf",
         "/Library/Fonts/Arial Unicode.ttf",
@@ -50,15 +52,34 @@ def draw_grid(d, w, h, step, color):
         y += step
 
 
-def null_mark(d, cx, cy, R, color=CYAN):
+def spain_fan(d, cx, cy, R):
     R = int(R)
-    d.rectangle([cx - R, cy - R, cx + R, cy + R], outline=(color[0], color[1], color[2], 130), width=max(1, R // 8))
-    cr = R * 0.58
-    d.ellipse([cx - cr, cy - cr, cx + cr, cy + cr], outline=color, width=max(1, R // 7))
-    k = 0.707 * cr
-    d.line([(cx - k, cy - k), (cx + k, cy + k)], fill=color, width=max(1, R // 9))
-    dr = R * 0.12
-    d.ellipse([cx - dr, cy - dr, cx + dr, cy + dr], fill=color)
+    px = int(cx)
+    py = int(cy + R * 0.5)
+    bbox = [px - R, py - R, px + R, py + R]
+    n = 7
+    span = 180.0
+    start = 180.0
+    step = span / n
+    for i in range(n):
+        color = RED if i % 2 == 0 else GOLD
+        d.pieslice(bbox, start + i * step, start + (i + 1) * step, fill=color)
+    stick_w = max(2, R // 12)
+    d.line([(px, py), (px - R, py)], fill=WOOD, width=stick_w)
+    d.line([(px, py), (px + R, py)], fill=WOOD, width=stick_w)
+    rr = max(3, R // 8)
+    d.ellipse([px - rr, py - rr, px + rr, py + rr], fill=GOLD, outline=RED, width=max(1, rr // 3))
+
+
+def draw_tracked(d, text, cx, y, font, fill, letter_w):
+    total = 0
+    for ch in text:
+        total += (letter_w * 2) if ch == " " else letter_w
+    x = int(cx - total / 2)
+    for ch in text:
+        if ch != " ":
+            d.text((x, y), ch, font=font, fill=fill)
+        x += (letter_w * 2) if ch == " " else letter_w
 
 
 def render_splash(w, h):
@@ -67,30 +88,27 @@ def render_splash(w, h):
     draw_grid(d, w, h, 40, (255, 255, 255, 12))
 
     short = min(w, h)
-    # znak w górnej części
-    mark_r = int(short * 0.16)
-    mark_cy = int(h * 0.34)
-    null_mark(d, w // 2, mark_cy, mark_r)
 
-    # wordmark: "Przewodnik"
-    f_big = load_font(int(short * 0.075))
-    big = "PRZEWODNIK"
-    # wersaliki z trackingiem (rysowanie ręczne)
-    letter_w = int(short * 0.075 * 0.62)
-    total = len(big) * letter_w
-    x0 = (w - total) // 2
-    d.text((x0, mark_cy + mark_r * 1.5), big, font=f_big, fill=TEXT_SOFT, spacing=letter_w - f_big.getbbox("A")[2])
+    # wachlarz w górnej części
+    mark_r = int(short * 0.14)
+    mark_cy = int(h * 0.32)
+    spain_fan(d, w // 2, mark_cy, mark_r)
 
-    # pod marką: "Hiszpania 2026"
+    # wordmark: HOLA GUIDE
+    f_big = load_font(int(short * 0.085))
+    letter_w = int(short * 0.085 * 0.72)
+    draw_tracked(d, "HOLA GUIDE", w // 2, mark_cy + mark_r + int(short * 0.03), f_big, TEXT_SOFT, letter_w)
+
+    # podtytuł
     f_mid = load_font(int(short * 0.038))
-    mid = "Hiszpania · 2026"
+    mid = "Hiszpania · wrzesień 2026"
     bb = d.textbbox((0, 0), mid, font=f_mid)
     tw = bb[2] - bb[0]
-    d.text(((w - tw) // 2, mark_cy + mark_r * 2.1), mid, font=f_mid, fill=CYAN)
+    d.text(((w - tw) // 2, mark_cy + mark_r + int(short * 0.16)), mid, font=f_mid, fill=GOLD)
 
-    # stopka: NullPointerStudio
+    # stopka
     f_small = load_font(int(short * 0.026))
-    foot = "null pointer · studio"
+    foot = "hola guide · andalucía"
     bb = d.textbbox((0, 0), foot, font=f_small)
     tw = bb[2] - bb[0]
     d.text(((w - tw) // 2, h - int(short * 0.07)), foot, font=f_small, fill=MUTED)
@@ -106,7 +124,7 @@ def main():
         out = render_splash(w, h)
         out.save(f, "PNG")
         print(f"  {os.path.relpath(f, SPLASH_DIR)} -> {w}x{h}")
-    print("Splash NullPointerStudio wygenerowany.")
+    print("Splash Hola Guide wygenerowany.")
 
 
 if __name__ == "__main__":

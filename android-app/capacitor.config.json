@@ -1,6 +1,6 @@
 {
   "appId": "pl.hiszpania.przewodnik",
-  "appName": "Przewodnik Hiszpania",
+  "appName": "Hola Guide",
   "webDir": "www",
   "android": {
     "allowMixedContent": false

@@ -1,18 +1,15 @@
-"""Generuje ikony aplikacji (adaptive + legacy) w stylu future-tech minimalism.
-Motyw: granatowe tło z delikatną siatką + znak "null pointer" (ramka + okrąg +
-przekątna + kropka) w kolorze cyan — znak NullPointerStudio.
-
-Generuje też favicon dla www.
+"""Generuje ikony aplikacji (adaptive + legacy) w motywie hiszpańskim.
+Motyw: wachlarz (abanico) w barwach Hiszpanii — naprzemienne segmenty
+czerwieni i złota na granatowym tle z delikatną siatką. Znak „Hola Guide”.
 """
-import math
+
 import os
 from PIL import Image, ImageDraw
 
 NAVY = (11, 16, 23, 255)
-NAVY_OPAQUE = (11, 16, 23, 255)
-CYAN = (77, 212, 224, 255)
-CYAN_SOFT = (110, 228, 238, 90)
+RED = (198, 11, 30, 255)
 GOLD = (255, 196, 0, 255)
+WOOD = (224, 180, 124, 255)
 
 RES = os.path.dirname(os.path.abspath(__file__))
 MIPMAP = os.path.join(RES, "android", "app", "src", "main", "res")
@@ -28,32 +25,43 @@ def draw_grid(d, size, step, color, width=1):
         n += 1
 
 
-def null_mark(d, cx, cy, R, color=CYAN):
-    """Znak null pointer: ramka, okrąg, przekątna, kropka (wg specu Logo)."""
+def spain_fan(d, cx, cy, R):
+    """Hiszpański wachlarz (abanico): półkole segmentów czerwono-złotych."""
     R = int(R)
-    # ramka kwadratowa (opacity ~0.5)
-    d.rectangle([cx - R, cy - R, cx + R, cy + R], outline=(color[0], color[1], color[2], 130), width=max(1, R // 8))
-    # okrąg
-    cr = R * 0.58
-    d.ellipse([cx - cr, cy - cr, cx + cr, cy + cr], outline=color, width=max(1, R // 7))
-    # przekątna (od lewego-górnego do prawego-dolnego rogu okręgu)
-    k = 0.707 * cr  # cos 45
-    d.line([(cx - k, cy - k), (cx + k, cy + k)], fill=color, width=max(1, R // 9))
-    # kropka w centrum
-    dr = R * 0.12
-    d.ellipse([cx - dr, cy - dr, cx + dr, cy + dr], fill=color)
+    px = int(cx)
+    py = int(cy + R * 0.5)  # nit poniżej środka
+    bbox = [px - R, py - R, px + R, py + R]
+
+    n = 7
+    span = 180.0
+    start = 180.0
+    step = span / n
+    for i in range(n):
+        color = RED if i % 2 == 0 else GOLD
+        d.pieslice(bbox, start + i * step, start + (i + 1) * step, fill=color)
+
+    # drewniane listwy (dolna prosta krawędź wachlarza)
+    stick_w = max(2, R // 12)
+    d.line([(px, py), (px - R, py)], fill=WOOD, width=stick_w)
+    d.line([(px, py), (px + R, py)], fill=WOOD, width=stick_w)
+
+    # nit (złota, z czerwoną obwódką)
+    rr = max(3, R // 8)
+    d.ellipse([px - rr, py - rr, px + rr, py + rr], fill=GOLD, outline=RED, width=max(1, rr // 3))
 
 
-def render(size, with_bg, round_mask=False, motif_scale=0.82):
+def render(size, with_bg, round_mask=False):
     img = Image.new("RGBA", (size, size), NAVY if with_bg else (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     cx = size / 2
     cy = size / 2
     if with_bg:
         draw_grid(d, size, max(8, size // 12), (255, 255, 255, 14))
-    # adaptive foreground: mniejsza safe zone (66%)
-    R = (size / 2) * (0.34 if not with_bg else motif_scale * 0.42)
-    null_mark(d, int(cx), int(cy), int(R), CYAN)
+        R = (size / 2) * 0.64
+    else:
+        # adaptive foreground: bezpieczna strefa (66%) — mniejszy wachlarz
+        R = (size / 2) * 0.54
+    spain_fan(d, cx, cy, R)
     if round_mask:
         mask = Image.new("L", (size, size), 0)
         ImageDraw.Draw(mask).ellipse([0, 0, size - 1, size - 1], fill=255)
@@ -76,9 +84,9 @@ for dens, size in DENS_LEGACY.items():
 for dens, size in DENS_FG.items():
     save(render(size, with_bg=False), os.path.join(MIPMAP, f"mipmap-{dens}", "ic_launcher_foreground.png"))
 
-# favicon dla www
+# favicon + ikona dla www
 WWW = os.path.join(RES, "www")
 save(render(192, with_bg=True), os.path.join(WWW, "favicon.png"))
 save(render(512, with_bg=True), os.path.join(WWW, "icon.png"))
 
-print("Ikony future-tech wygenerowane (app + www).")
+print("Ikony hiszpańskie (wachlarz) wygenerowane (app + www).")

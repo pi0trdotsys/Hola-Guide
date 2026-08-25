@@ -1,8 +1,8 @@
 {
-  "name": "hiszpania-przewodnik",
-  "version": "1.0.0",
+  "name": "hola-guide",
+  "version": "1.5.0",
   "private": true,
-  "description": "Przewodnik po Hiszpanii - aplikacja Android (webview offline)",
+  "description": "Hola Guide - przewodnik po Andaluzji, aplikacja Android (webview offline)",
   "scripts": {
     "build:data": "node gen-data.mjs"
   },

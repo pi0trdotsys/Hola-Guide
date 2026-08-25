@@ -5,6 +5,7 @@ const $tabbar = document.getElementById("tabbar");
 
 const TRIP = window.__TRIP__ || { cities: [], routes: [], packing: [], generalTips: [], summaryAttractions: [], summaryRestaurants: [] };
 const PHRASES = window.__PHRASES__ || { groups: [], pronunciation: [], emergency: [] };
+const FACTS = window.__FACTS__ || { categories: [], facts: [] };
 
 const LS = {
   checks: "hiszpania.checks",
@@ -23,6 +24,7 @@ let state = {
   tab: "home",
   zoom: clamp(readZoom(), ZOOM_MIN, ZOOM_MAX),
   view: null,
+  factsCat: "all",
 };
 
 // ---------- pinezki Google Maps (polecane miejsca) ----------
@@ -61,6 +63,12 @@ const PLACES = {
   "estepona|la escollera": _P(36.4180, -5.1530, "La Escollera, Estepona"),
   "estepona|chiringuito la rada": _P(36.4160, -5.1550, "Chiringuito La Rada, Estepona"),
   "estepona|restaurante meson el rosario": _P(36.4280, -5.1455, "Mesón El Rosario, Estepona"),
+  "malaga|katedra la manquita": _P(36.7201, -4.4194, "Catedral de Málaga (La Manquita)"),
+  "malaga|teatro romano": _P(36.7215, -4.4172, "Teatro Romano, Málaga"),
+  "malaga|muelle uno": _P(36.7160, -4.4180, "Muelle Uno, Málaga"),
+  "tolox|kosciol san miguel": _P(36.6584, -4.9041, "Iglesia de San Miguel, Tolox"),
+  "estepona|selwo aventura": _P(36.4230, -5.1110, "Selwo Aventura, Estepona"),
+  "estepona|puerto deportivo castillo de san luis": _P(36.4160, -5.1530, "Puerto Deportivo, Estepona"),
 };
 
 const PIN_ALIASES = {
@@ -166,6 +174,29 @@ function slug(name) {
 
 function mapsUrl(label, lat, lng) {
   return "https://maps.google.com/?q=" + encodeURIComponent(label + " @") + lat + "," + lng;
+}
+
+function routeEndpoint(name) {
+  const s = slug(name);
+  if (s.includes("airport") || s.includes("lotnisko")) return { lat: 36.6749, lng: -4.4991 };
+  return CITIES_COORDS[s] || null;
+}
+
+function mapsDirUrl(from, to) {
+  const o = routeEndpoint(from);
+  const d = routeEndpoint(to);
+  const parts = ["api=1"];
+  parts.push("origin=" + (o ? o.lat + "," + o.lng : encodeURIComponent(from)));
+  parts.push("destination=" + (d ? d.lat + "," + d.lng : encodeURIComponent(to)));
+  parts.push("travelmode=driving");
+  return "https://www.google.com/maps/dir/?" + parts.join("&");
+}
+
+function routeMapLink(from, to) {
+  return (
+    '<a class="route-card__map" href="' + escapeHtml(mapsDirUrl(from, to)) + '" target="_blank" rel="noopener">' +
+    "🗺️ Podgląd trasy na mapie</a>"
+  );
 }
 
 function placeByKey(cityId, name) {
@@ -476,6 +507,63 @@ function tripDays() {
   return days;
 }
 
+function tripDates() {
+  const days = tripDays();
+  if (!days.length) return { start: null, end: null, total: 0 };
+  return { start: days[0].day.date, end: days[days.length - 1].day.date, total: days.length };
+}
+
+function fmtShort(dateStr) {
+  const p = String(dateStr).split("-");
+  return p[2] + "." + p[1] + "." + p[0];
+}
+
+function renderCountdown() {
+  const { start, end, total } = tripDates();
+  if (!start || !end) return "";
+  const t = Date.parse(todayStr());
+  const s = Date.parse(start);
+  const e = Date.parse(end);
+  const toStart = Math.ceil((s - t) / 86400000);
+  const toEnd = Math.ceil((e - t) / 86400000);
+
+  let label, num, sub, cls = "";
+  if (toStart > 0) {
+    label = "⏳ Odliczanie do wyjazdu";
+    num = String(toStart);
+    sub = (toStart === 1 ? "dzień · wylot " : "dni · wylot ") + fmtShort(start);
+  } else if (toStart === 0) {
+    label = "✈️ Dziś wyjazd!";
+    num = "¡Hola!";
+    sub = "start urlopu · " + fmtShort(start);
+    cls = " countdown--live";
+  } else if (toEnd > 0) {
+    const dayNo = Math.min(total, Math.max(1, Math.floor((t - s) / 86400000) + 1));
+    label = "🌴 Urlop trwa — do końca";
+    num = String(toEnd);
+    sub = (toEnd === 1 ? "dzień" : "dni") + " do końca urlopu · dzień " + dayNo + " z " + total;
+    cls = " countdown--live";
+  } else if (toEnd === 0) {
+    label = "🏁 Ostatni dzień urlopu";
+    num = "¡Adiós!";
+    sub = "powrót " + fmtShort(end);
+    cls = " countdown--live";
+  } else {
+    label = "✅ Urlop zakończony";
+    num = "👋";
+    sub = "¡Hasta luego, España!";
+  }
+
+  const numIsWord = !/^\d+$/.test(num);
+  return (
+    `<div class="countdown panel${cls}">` +
+    `<div class="countdown__label">${label}</div>` +
+    `<div class="countdown__num${numIsWord ? " countdown__num--word" : ""}">${num}</div>` +
+    `<div class="countdown__sub">${sub}</div>` +
+    `</div>`
+  );
+}
+
 function weatherChip(dateStr) {
   const w = dateStr ? WX_BY_DATE[dateStr] : null;
   if (!w) return "";
@@ -605,13 +693,15 @@ function renderHome() {
 
   const hero =
     `<section class="hero">` +
-    `<span class="hero__badge">🇪🇸 Hiszpania · wrzesień 2026</span>` +
-    `<h1>Przewodnik po <span class="accent">Andaluzji</span></h1>` +
-    `<p class="hero__sub">Malaga → Tolox → Estepona · 9 dni · 2 osoby</p>` +
+    `<span class="hero__badge">🇪🇸 Andaluzja · wrzesień 2026</span>` +
+    `<h1>Hola <span class="accent">Guide</span></h1>` +
+    `<p class="hero__sub">Malaga → Tolox → Estepona · 9 dni w Andaluzji</p>` +
     `</section>`;
 
+  const countdown = renderCountdown();
+
   const liveWrap =
-    `<div class="content" style="padding-top:0.9rem">${renderLiveStrip()}</div>`;
+    `<div class="content" style="padding-top:0.9rem">${countdown}${renderLiveStrip()}</div>`;
 
   const cityList =
     `<section class="section">` +
@@ -810,6 +900,7 @@ function renderInfo() {
         `<div class="route-card__top"><span>🚗 ${escapeHtml(r.from)} → ${escapeHtml(r.to)}</span>` +
         `<span class="chip chip--signal">${escapeHtml(r.time + (r.distance ? " · " + r.distance : ""))}</span></div>` +
         (r.notes ? `<div class="route-card__note">${escapeHtml(r.notes)}</div>` : "") +
+        routeMapLink(r.from, r.to) +
         `</div>`
     )
     .join("");
@@ -833,9 +924,10 @@ function renderInfo() {
 
   return (
     `<div>` +
-    sectionHead("Informacje", "W pigułce", "Dane wyjazdu, trasy, kurs i wskazówki.") +
+    sectionHead("Informacje", "W pigułce", "Dane wyjazdu, odliczanie, trasy, kurs i wskazówki.") +
     `<div class="content">` +
     `<div class="info-table panel">${generalRows}</div>` +
+    renderCountdown() +
     `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Na żywo</h2></div>` +
     renderLiveStrip() +
     `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Trasy samochodowe</h2></div>` +
@@ -843,6 +935,50 @@ function renderInfo() {
     `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Rzeczy do zabrania</h2></div>` +
     packingGroups +
     tipsList +
+    `</div><div class="safe-bottom"></div></div>`
+  );
+}
+
+function renderFacts() {
+  const cats = FACTS.categories || [];
+  const facts = FACTS.facts || [];
+  const active = state.factsCat || "all";
+
+  const chipsHtml =
+    `<div class="facts-toolbar">` +
+    `<button class="fact-chip${active === "all" ? " is-active" : ""}" data-action="facts-cat" data-cat="all">Wszystkie</button>` +
+    cats
+      .map(
+        (c) =>
+          `<button class="fact-chip${active === c.id ? " is-active" : ""}" data-action="facts-cat" data-cat="${escapeHtml(c.id)}">${c.icon} ${escapeHtml(c.label)}</button>`
+      )
+      .join("") +
+    `</div>`;
+
+  const catById = {};
+  cats.forEach((c) => (catById[c.id] = c));
+
+  const filtered = active === "all" ? facts : facts.filter((f) => f.category === active);
+
+  const listHtml = filtered
+    .map((f) => {
+      const cat = catById[f.category];
+      return (
+        `<div class="fact-card panel">` +
+        `<div class="fact-card__head">${cat ? cat.icon + " " : ""}<span class="fact-card__cat">${escapeHtml(cat ? cat.label : f.category)}</span></div>` +
+        `<div class="fact-card__title">${escapeHtml(f.title)}</div>` +
+        `<div class="fact-card__text">${escapeHtml(f.text)}</div>` +
+        `</div>`
+      );
+    })
+    .join("");
+
+  return (
+    `<div>` +
+    sectionHead("Dowiedz się więcej", "Ciekawostki o Hiszpanii", facts.length + " faktów · " + cats.length + " kategorii — wybierz kategorię") +
+    `<div class="content">` +
+    chipsHtml +
+    listHtml +
     `</div><div class="safe-bottom"></div></div>`
   );
 }
@@ -936,7 +1072,7 @@ function renderDay(city, day) {
     : "";
 
   const driveBlock = day.drive
-    ? `<div class="route-card panel"><div class="route-card__top"><span>🚗 ${escapeHtml(day.drive.from)} → ${escapeHtml(day.drive.to)}</span><span class="chip chip--signal">${escapeHtml(day.drive.time + (day.drive.distance ? " · " + day.drive.distance : ""))}</span></div></div>`
+    ? `<div class="route-card panel"><div class="route-card__top"><span>🚗 ${escapeHtml(day.drive.from)} → ${escapeHtml(day.drive.to)}</span><span class="chip chip--signal">${escapeHtml(day.drive.time + (day.drive.distance ? " · " + day.drive.distance : ""))}</span></div>${routeMapLink(day.drive.from, day.drive.to)}</div>`
     : "";
 
   const prev = day.num > 1;
@@ -991,7 +1127,9 @@ function render(keepScroll) {
             ? renderChecklists()
             : state.tab === "phrases"
               ? renderPhrases()
-              : renderInfo();
+              : state.tab === "facts"
+                ? renderFacts()
+                : renderInfo();
   }
 
   $app.innerHTML = html;
@@ -1055,6 +1193,11 @@ function handleClick(e) {
   }
   if (action === "toggle") {
     toggleCheck(el.dataset.key);
+    return;
+  }
+  if (action === "facts-cat") {
+    state.factsCat = el.dataset.cat;
+    render();
     return;
   }
 }

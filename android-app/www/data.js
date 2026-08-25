@@ -1,10 +1,11 @@
 // Wygenerowano z trip.md za pomocą gen-data.mjs.
 // Markdown (trip.md) jest źródłową bazą danych tego przewodnika.
 window.__TRIP__ = {
-  "title": "🇪🇸 Przewodnik – Hiszpania, wrzesień 2026",
+  "title": "🇪🇸 Hola Guide — Hiszpania, wrzesień 2026",
   "general": {
     "Trasa": "Malaga → Tolox → Estepona",
-    "Towarzysz": "Mama",
+    "Wylot": "20 września 2026 (niedziela)",
+    "Powrót": "28 września 2026 (poniedziałek)",
     "Transport": "Wynajmowany samochód",
     "Styl": "Umiarkowany (1–2 atrakcje + wolny czas)",
     "Budżet": "Średni",
@@ -17,7 +18,14 @@ window.__TRIP__ = {
     "Wrzesień to świetny czas – mniej turystów niż w lipcu/sierpniu, temperatura ok. 25–28°C",
     "Parkingi w centrach miast płatne – mieć drobne lub kartę",
     "Google Maps działa świetnie w Andaluzji, ale warto pobrać offline mapy przed wyjazdem",
-    "Apteki (Farmacia) – zielony krzyż, bardzo pomocne przy drobnych dolegliwościach"
+    "Apteki (Farmacia) – zielony krzyż, bardzo pomocne przy drobnych dolegliwościach",
+    "Wynajem auta: tankuj do pełna przed zwrotem, stacje przy lotnisku są droższe",
+    "Autostrady AP-7 to płatne odcinki – miej gotówkę lub kartę do bramek",
+    "Woda z kranu w Andaluzji jest zdatna do picia – butelka wielorazowa w zupełności wystarczy",
+    "W upalne dni planuj zwiedzanie na poranek (do 13:00) i wieczór (po 18:00)",
+    "Bilety do Alcazaby, Orchidarium i Selwo kup online – omijasz kolejki",
+    "W małych miejscowościach (Tolox) mów choć kilka zwrotów po hiszpańsku – angielski bywa rzadki",
+    "Krem SPF 50 i kapelusz obowiązkowe – wrzesień w Andaluzji wciąż mocno słoneczny"
   ],
   "cities": [
     {
@@ -107,6 +115,24 @@ window.__TRIP__ = {
             {
               "name": "Plaża La Malagueta",
               "desc": "spacer/kąpiel, tuż przy centrum",
+              "extras": [],
+              "done": false
+            },
+            {
+              "name": "Katedra (La Manquita)",
+              "desc": "gotycko-renesansowa katedra z jedną wieżą, wstęp ~8€",
+              "extras": [],
+              "done": false
+            },
+            {
+              "name": "Teatro Romano",
+              "desc": "rzymski teatr u stóp Alcazaby, wstęp wolny",
+              "extras": [],
+              "done": false
+            },
+            {
+              "name": "Muelle Uno",
+              "desc": "nadmorska promenada z restauracjami i sklepami",
               "extras": [],
               "done": false
             }
@@ -232,6 +258,12 @@ window.__TRIP__ = {
             {
               "name": "Spacer wokół uzdrowiska – łatwa trasa, ok. 1–2h, nadaje się z mamą",
               "desc": "",
+              "extras": [],
+              "done": false
+            },
+            {
+              "name": "Kościół San Miguel",
+              "desc": "barokowy kościół parafialny w centrum Tolox",
               "extras": [],
               "done": false
             }
@@ -433,6 +465,18 @@ window.__TRIP__ = {
               "desc": "najdłuższa plaża Estepony, spokojne wody",
               "extras": [],
               "done": false
+            },
+            {
+              "name": "Selwo Aventura",
+              "desc": "park safari z egzotycznymi zwierzętami, bilety online taniej",
+              "extras": [],
+              "done": false
+            },
+            {
+              "name": "Puerto Deportivo (Castillo de San Luis)",
+              "desc": "port jachtowy i pozostałości zamku",
+              "extras": [],
+              "done": false
             }
           ],
           "restaurants": [
@@ -618,6 +662,21 @@ window.__TRIP__ = {
       "key": "attr|malaga|Centrum historyczne / Calle Larios"
     },
     {
+      "city": "Malaga",
+      "name": "Katedra (La Manquita)",
+      "key": "attr|malaga|Katedra (La Manquita)"
+    },
+    {
+      "city": "Malaga",
+      "name": "Teatro Romano",
+      "key": "attr|malaga|Teatro Romano"
+    },
+    {
+      "city": "Malaga",
+      "name": "Muelle Uno",
+      "key": "attr|malaga|Muelle Uno"
+    },
+    {
       "city": "Tolox",
       "name": "Balneario de Tolox",
       "key": "attr|tolox|Balneario de Tolox"
@@ -636,6 +695,11 @@ window.__TRIP__ = {
       "city": "Tolox",
       "name": "Ronda (opcjonalnie)",
       "key": "attr|tolox|Ronda (opcjonalnie)"
+    },
+    {
+      "city": "Tolox",
+      "name": "Kościół San Miguel",
+      "key": "attr|tolox|Kościół San Miguel"
     },
     {
       "city": "Estepona",
@@ -661,6 +725,16 @@ window.__TRIP__ = {
       "city": "Estepona",
       "name": "Marbella (opcjonalnie)",
       "key": "attr|estepona|Marbella (opcjonalnie)"
+    },
+    {
+      "city": "Estepona",
+      "name": "Selwo Aventura",
+      "key": "attr|estepona|Selwo Aventura"
+    },
+    {
+      "city": "Estepona",
+      "name": "Puerto Deportivo (Castillo de San Luis)",
+      "key": "attr|estepona|Puerto Deportivo (Castillo de San Luis)"
     }
   ],
   "summaryRestaurants": [

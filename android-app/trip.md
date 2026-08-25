@@ -1,7 +1,6 @@
 ---
-title: "Przewodnik – Hiszpania wrzesień 2026"
+title: "Hola Guide — Hiszpania, wrzesień 2026"
 trip:
-  companions: ["mama"]
   style: "umiarkowany"
   transport: "wynajmowany samochód"
   budget: "średni"
@@ -29,14 +28,15 @@ cities:
     days: [7, 8, 9]
 ---
 
-# 🇪🇸 Przewodnik – Hiszpania, wrzesień 2026
+# 🇪🇸 Hola Guide — Hiszpania, wrzesień 2026
 
 ## Informacje ogólne
 
 | Pole | Wartość |
 |------|---------|
 | Trasa | Malaga → Tolox → Estepona |
-| Towarzysz | Mama |
+| Wylot | 20 września 2026 (niedziela) |
+| Powrót | 28 września 2026 (poniedziałek) |
 | Transport | Wynajmowany samochód |
 | Styl | Umiarkowany (1–2 atrakcje + wolny czas) |
 | Budżet | Średni |
@@ -95,6 +95,13 @@ theme: Twierdze, muzeum i plaża
   - _Notatki:_ &nbsp;
   - _Zdjęcia:_ ☐
 - [ ] **Plaża La Malagueta** – spacer/kąpiel, tuż przy centrum
+  - _Notatki:_ &nbsp;
+- [ ] **Katedra (La Manquita)** – gotycko-renesansowa katedra z jedną wieżą, wstęp ~8€
+  - _Notatki:_ &nbsp;
+  - _Zdjęcia:_ ☐
+- [ ] **Teatro Romano** – rzymski teatr u stóp Alcazaby, wstęp wolny
+  - _Notatki:_ &nbsp;
+- [ ] **Muelle Uno** – nadmorska promenada z restauracjami i sklepami
   - _Notatki:_ &nbsp;
 
 #### 🍽️ Restauracje – Dzień 2
@@ -169,6 +176,8 @@ theme: Balneario i spacer w górach
   - _Notatki:_ &nbsp;
   - _Zdjęcia:_ ☐
 - [ ] Spacer wokół uzdrowiska – łatwa trasa, ok. 1–2h, nadaje się z mamą
+  - _Notatki:_ &nbsp;
+- [ ] **Kościół San Miguel** – barokowy kościół parafialny w centrum Tolox
   - _Notatki:_ &nbsp;
 
 #### 🍽️ Restauracje – Dzień 4
@@ -290,6 +299,10 @@ theme: Kultura, ogród, relaks przy morzu
   - _Zdjęcia:_ ☐
 - [ ] **Plaża Playa de la Rada** – najdłuższa plaża Estepony, spokojne wody
   - _Notatki:_ &nbsp;
+- [ ] **Selwo Aventura** – park safari z egzotycznymi zwierzętami, bilety online taniej
+  - _Notatki:_ &nbsp;
+- [ ] **Puerto Deportivo (Castillo de San Luis)** – port jachtowy i pozostałości zamku
+  - _Notatki:_ &nbsp;
 
 #### 🍽️ Restauracje – Dzień 8
 
@@ -380,6 +393,13 @@ general_tips:
   - "Parkingi w centrach miast płatne – mieć drobne lub kartę"
   - "Google Maps działa świetnie w Andaluzji, ale warto pobrać offline mapy przed wyjazdem"
   - "Apteki (Farmacia) – zielony krzyż, bardzo pomocne przy drobnych dolegliwościach"
+  - "Wynajem auta: tankuj do pełna przed zwrotem, stacje przy lotnisku są droższe"
+  - "Autostrady AP-7 to płatne odcinki – miej gotówkę lub kartę do bramek"
+  - "Woda z kranu w Andaluzji jest zdatna do picia – butelka wielorazowa w zupełności wystarczy"
+  - "W upalne dni planuj zwiedzanie na poranek (do 13:00) i wieczór (po 18:00)"
+  - "Bilety do Alcazaby, Orchidarium i Selwo kup online – omijasz kolejki"
+  - "W małych miejscowościach (Tolox) mów choć kilka zwrotów po hiszpańsku – angielski bywa rzadki"
+  - "Krem SPF 50 i kapelusz obowiązkowe – wrzesień w Andaluzji wciąż mocno słoneczny"
 ```
 
 ---
@@ -395,15 +415,21 @@ general_tips:
 | Malaga | Muzeum Picassa | ☐ |
 | Malaga | Plaża La Malagueta | ☐ |
 | Malaga | Centrum historyczne / Calle Larios | ☐ |
+| Malaga | Katedra (La Manquita) | ☐ |
+| Malaga | Teatro Romano | ☐ |
+| Malaga | Muelle Uno | ☐ |
 | Tolox | Balneario de Tolox | ☐ |
 | Tolox | Spacer po miasteczku | ☐ |
 | Tolox | Sierra de las Nieves (trekking) | ☐ |
 | Tolox | Ronda (opcjonalnie) | ☐ |
+| Tolox | Kościół San Miguel | ☐ |
 | Estepona | Stare miasto / kwiaty | ☐ |
 | Estepona | Orchidarium | ☐ |
 | Estepona | Mural Route | ☐ |
 | Estepona | Plaża Playa de la Rada | ☐ |
 | Estepona | Marbella (opcjonalnie) | ☐ |
+| Estepona | Selwo Aventura | ☐ |
+| Estepona | Puerto Deportivo (Castillo de San Luis) | ☐ |
 
 ### Restauracje do odhaczenia
 
