@@ -3,7 +3,14 @@
 const $app = document.getElementById("app");
 const $tabbar = document.getElementById("tabbar");
 
-const TRIP = window.__TRIP__ || { cities: [], routes: [], packing: [], generalTips: [], summaryAttractions: [], summaryRestaurants: [] };
+const TRIP = window.__TRIP__ || {
+  cities: [],
+  routes: [],
+  packing: [],
+  generalTips: [],
+  summaryAttractions: [],
+  summaryRestaurants: [],
+};
 const PHRASES = window.__PHRASES__ || { groups: [], pronunciation: [], emergency: [] };
 const FACTS = window.__FACTS__ || { categories: [], facts: [] };
 
@@ -30,45 +37,49 @@ let state = {
 // ---------- pinezki Google Maps (polecane miejsca) ----------
 const _P = (lat, lng, label) => ({ lat, lng, label });
 const PLACES = {
-  "malaga": _P(36.7213, -4.4213, "Málaga"),
-  "tolox": _P(36.6583, -4.9043, "Tolox"),
-  "estepona": _P(36.4280, -5.1463, "Estepona"),
+  malaga: _P(36.7213, -4.4213, "Málaga"),
+  tolox: _P(36.6583, -4.9043, "Tolox"),
+  estepona: _P(36.428, -5.1463, "Estepona"),
   "malaga|alcazaba": _P(36.7205, -4.4161, "Alcazaba, Málaga"),
   "malaga|zamek gibralfaro": _P(36.7235, -4.4115, "Castillo de Gibralfaro"),
-  "malaga|muzeum picassa": _P(36.7214, -4.4190, "Museo Picasso Málaga"),
-  "malaga|plaza la malagueta": _P(36.7170, -4.4040, "Playa La Malagueta"),
+  "malaga|muzeum picassa": _P(36.7214, -4.419, "Museo Picasso Málaga"),
+  "malaga|plaza la malagueta": _P(36.717, -4.404, "Playa La Malagueta"),
   "malaga|centrum historyczne calle larios": _P(36.7199, -4.4217, "Calle Larios, Málaga"),
-  "tolox|balneario de tolox": _P(36.6660, -4.9090, "Balneario de Tolox"),
+  "tolox|balneario de tolox": _P(36.666, -4.909, "Balneario de Tolox"),
   "tolox|spacer po miasteczku": _P(36.6583, -4.9043, "Tolox — centrum"),
-  "tolox|sierra de las nieves": _P(36.6890, -4.9600, "Parque Nacional Sierra de las Nieves"),
-  "tolox|sierra de las nieves trekking": _P(36.6890, -4.9600, "Parque Nacional Sierra de las Nieves"),
-  "tolox|ronda": _P(36.7462, -5.1650, "Ronda"),
-  "tolox|ronda opcjonalnie": _P(36.7462, -5.1650, "Ronda"),
-  "estepona|stare miasto kwiaty": _P(36.4290, -5.1450, "Casco Antiguo, Estepona"),
+  "tolox|sierra de las nieves": _P(36.689, -4.96, "Parque Nacional Sierra de las Nieves"),
+  "tolox|sierra de las nieves trekking": _P(36.689, -4.96, "Parque Nacional Sierra de las Nieves"),
+  "tolox|ronda": _P(36.7462, -5.165, "Ronda"),
+  "tolox|ronda opcjonalnie": _P(36.7462, -5.165, "Ronda"),
+  "estepona|stare miasto kwiaty": _P(36.429, -5.145, "Casco Antiguo, Estepona"),
   "estepona|orchidarium": _P(36.4277, -5.1442, "Orquidario de Estepona"),
-  "estepona|mural route": _P(36.4270, -5.1455, "Ruta de Murales, Estepona"),
-  "estepona|plaza playa de la rada": _P(36.4155, -5.1560, "Playa de la Rada, Estepona"),
-  "estepona|marbella": _P(36.5100, -4.8850, "Marbella"),
-  "estepona|marbella opcjonalnie": _P(36.5100, -4.8850, "Marbella"),
+  "estepona|mural route": _P(36.427, -5.1455, "Ruta de Murales, Estepona"),
+  "estepona|plaza playa de la rada": _P(36.4155, -5.156, "Playa de la Rada, Estepona"),
+  "estepona|marbella": _P(36.51, -4.885, "Marbella"),
+  "estepona|marbella opcjonalnie": _P(36.51, -4.885, "Marbella"),
   "malaga|el pimpi": _P(36.7208, -4.4195, "El Pimpi, Málaga"),
-  "malaga|mercado central de atarazanas": _P(36.7180, -4.4230, "Mercado de Atarazanas, Málaga"),
-  "malaga|mercado atarazanas": _P(36.7180, -4.4230, "Mercado de Atarazanas, Málaga"),
+  "malaga|mercado central de atarazanas": _P(36.718, -4.423, "Mercado de Atarazanas, Málaga"),
+  "malaga|mercado atarazanas": _P(36.718, -4.423, "Mercado de Atarazanas, Málaga"),
   "malaga|restaurante jose carlos garcia": _P(36.7167, -4.4134, "Restaurante José Carlos García"),
-  "malaga|la cosmopolita": _P(36.7190, -4.4210, "La Cosmopolita, Málaga"),
-  "malaga|cafe con libros": _P(36.7220, -4.4210, "Café con Libros, Málaga"),
-  "tolox|bar restaurante el mirador": _P(36.6570, -4.9030, "Bar Restaurante El Mirador, Tolox"),
-  "tolox|restaurante balneario": _P(36.6660, -4.9090, "Restaurante Balneario de Tolox"),
-  "tolox|bar la plaza": _P(36.6590, -4.9040, "Bar La Plaza, Tolox"),
-  "estepona|el gastronomo": _P(36.4290, -5.1450, "El Gastrónomo, Estepona"),
-  "estepona|la escollera": _P(36.4180, -5.1530, "La Escollera, Estepona"),
-  "estepona|chiringuito la rada": _P(36.4160, -5.1550, "Chiringuito La Rada, Estepona"),
-  "estepona|restaurante meson el rosario": _P(36.4280, -5.1455, "Mesón El Rosario, Estepona"),
+  "malaga|la cosmopolita": _P(36.719, -4.421, "La Cosmopolita, Málaga"),
+  "malaga|cafe con libros": _P(36.722, -4.421, "Café con Libros, Málaga"),
+  "tolox|bar restaurante el mirador": _P(36.657, -4.903, "Bar Restaurante El Mirador, Tolox"),
+  "tolox|restaurante balneario": _P(36.666, -4.909, "Restaurante Balneario de Tolox"),
+  "tolox|bar la plaza": _P(36.659, -4.904, "Bar La Plaza, Tolox"),
+  "estepona|el gastronomo": _P(36.429, -5.145, "El Gastrónomo, Estepona"),
+  "estepona|la escollera": _P(36.418, -5.153, "La Escollera, Estepona"),
+  "estepona|chiringuito la rada": _P(36.416, -5.155, "Chiringuito La Rada, Estepona"),
+  "estepona|restaurante meson el rosario": _P(36.428, -5.1455, "Mesón El Rosario, Estepona"),
   "malaga|katedra la manquita": _P(36.7201, -4.4194, "Catedral de Málaga (La Manquita)"),
   "malaga|teatro romano": _P(36.7215, -4.4172, "Teatro Romano, Málaga"),
-  "malaga|muelle uno": _P(36.7160, -4.4180, "Muelle Uno, Málaga"),
+  "malaga|muelle uno": _P(36.716, -4.418, "Muelle Uno, Málaga"),
   "tolox|kosciol san miguel": _P(36.6584, -4.9041, "Iglesia de San Miguel, Tolox"),
-  "estepona|selwo aventura": _P(36.4230, -5.1110, "Selwo Aventura, Estepona"),
-  "estepona|puerto deportivo castillo de san luis": _P(36.4160, -5.1530, "Puerto Deportivo, Estepona"),
+  "estepona|selwo aventura": _P(36.423, -5.111, "Selwo Aventura, Estepona"),
+  "estepona|puerto deportivo castillo de san luis": _P(
+    36.416,
+    -5.153,
+    "Puerto Deportivo, Estepona",
+  ),
 };
 
 const PIN_ALIASES = {
@@ -105,7 +116,7 @@ const PIN_ALIASES = {
 const CITIES_COORDS = {
   malaga: { lat: 36.7213, lng: -4.4213 },
   tolox: { lat: 36.6583, lng: -4.9043 },
-  estepona: { lat: 36.4280, lng: -5.1463 },
+  estepona: { lat: 36.428, lng: -5.1463 },
 };
 
 const WMO = {
@@ -194,7 +205,9 @@ function mapsDirUrl(from, to) {
 
 function routeMapLink(from, to) {
   return (
-    '<a class="route-card__map" href="' + escapeHtml(mapsDirUrl(from, to)) + '" target="_blank" rel="noopener">' +
+    '<a class="route-card__map" href="' +
+    escapeHtml(mapsDirUrl(from, to)) +
+    '" target="_blank" rel="noopener">' +
     "🗺️ Podgląd trasy na mapie</a>"
   );
 }
@@ -208,8 +221,14 @@ function pinAnchorByKey(placeKey, extraClass) {
   if (!p) return "";
   const href = mapsUrl(p.label, p.lat, p.lng);
   return (
-    '<a class="pin-btn ' + (extraClass || "") + '" href="' + escapeHtml(href) + '" target="_blank" rel="noopener" ' +
-    'aria-label="Zobacz na mapie: ' + escapeHtml(p.label) + '" title="Zobacz na mapie">📍</a>'
+    '<a class="pin-btn ' +
+    (extraClass || "") +
+    '" href="' +
+    escapeHtml(href) +
+    '" target="_blank" rel="noopener" ' +
+    'aria-label="Zobacz na mapie: ' +
+    escapeHtml(p.label) +
+    '" title="Zobacz na mapie">📍</a>'
   );
 }
 
@@ -259,7 +278,7 @@ function toggleCheck(key) {
 
 // ---------- zoom (A-/A+) ----------
 function applyZoom() {
-  document.documentElement.style.setProperty("--fs-base", (state.zoom * 0.125 + 1) + "rem");
+  document.documentElement.style.setProperty("--fs-base", state.zoom * 0.125 + 1 + "rem");
   localStorage.setItem(LS.zoom, String(state.zoom));
 }
 
@@ -279,7 +298,13 @@ function zoomBy(delta) {
 // ---------- daty / cache ----------
 function todayStr() {
   const d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  return (
+    d.getFullYear() +
+    "-" +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(d.getDate()).padStart(2, "0")
+  );
 }
 
 function timeStr() {
@@ -330,7 +355,9 @@ function loadFX() {
 // ---------- cena paliwa ----------
 async function refreshFuel() {
   try {
-    const r = await fetch("https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/29");
+    const r = await fetch(
+      "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/29",
+    );
     const j = await r.json();
     const list = (j && j.ListaEESSPrecio) || [];
     let sum = 0;
@@ -370,7 +397,10 @@ async function refreshWeather() {
       if (!co) return;
       try {
         const url =
-          "https://api.open-meteo.com/v1/forecast?latitude=" + co.lat + "&longitude=" + co.lng +
+          "https://api.open-meteo.com/v1/forecast?latitude=" +
+          co.lat +
+          "&longitude=" +
+          co.lng +
           "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FMadrid&forecast_days=16";
         const r = await fetch(url);
         const j = await r.json();
@@ -390,7 +420,7 @@ async function refreshWeather() {
       } catch {
         /* offline */
       }
-    })
+    }),
   );
   WX_BY_DATE = byDate;
   saveJSON(LS.weather, { date: todayStr(), byDate });
@@ -409,14 +439,22 @@ async function refreshCurrent() {
   try {
     const co = CITIES_COORDS.malaga;
     const r = await fetch(
-      "https://api.open-meteo.com/v1/forecast?latitude=" + co.lat + "&longitude=" + co.lng +
-      "&current=temperature_2m,weather_code"
+      "https://api.open-meteo.com/v1/forecast?latitude=" +
+        co.lat +
+        "&longitude=" +
+        co.lng +
+        "&current=temperature_2m,weather_code",
     );
     const j = await r.json();
     const c = j && j.current;
     if (c && Number.isFinite(c.temperature_2m)) {
       const w = WMO[c.weather_code] || ["🌡️", "Zmienna"];
-      CURRENT = { temp: Math.round(c.temperature_2m), code: c.weather_code, icon: w[0], label: w[1] };
+      CURRENT = {
+        temp: Math.round(c.temperature_2m),
+        code: c.weather_code,
+        icon: w[0],
+        label: w[1],
+      };
       saveJSON(LS.current, { date: todayStr(), value: CURRENT });
     }
   } catch {
@@ -435,12 +473,15 @@ function loadCurrent() {
 }
 
 // ---------- news (Wikimedia OnThisDay) z tłumaczeniem na polski ----------
-const NEWS_FALLBACK = "Dziś w Hiszpanii — słoneczna Andaluzja i lokalne fiesty. Sprawdź plan dnia poniżej.";
+const NEWS_FALLBACK =
+  "Dziś w Hiszpanii — słoneczna Andaluzja i lokalne fiesty. Sprawdź plan dnia poniżej.";
 
 async function translateEsPl(text) {
   try {
     const r = await fetch(
-      "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text.slice(0, 480)) + "&langpair=es|pl"
+      "https://api.mymemory.translated.net/get?q=" +
+        encodeURIComponent(text.slice(0, 480)) +
+        "&langpair=es|pl",
     );
     const j = await r.json();
     const out = j && j.responseData && j.responseData.translatedText;
@@ -458,7 +499,7 @@ async function refreshNews() {
     const dd = String(d.getDate()).padStart(2, "0");
     const r = await fetch(
       "https://api.wikimedia.org/feed/v1/wikipedia/es/onthisday/events/" + mm + "/" + dd,
-      { headers: { "User-Agent": "PrzewodnikAndaluzja/1.0 (osobisty; kontakt test@example.com)" } }
+      { headers: { "User-Agent": "PrzewodnikAndaluzja/1.0 (osobisty; kontakt test@example.com)" } },
     );
     const j = await r.json();
     const evs = (j && j.events) || [];
@@ -467,7 +508,8 @@ async function refreshNews() {
       saveJSON(LS.news, { date: todayStr(), text: NEWS_FALLBACK });
       return;
     }
-    const ES = /españa|español|madrid|barcelona|andalu|sevill|córdoba|granada|málaga|malaga|cádiz|huelva|jaén|española/i;
+    const ES =
+      /españa|español|madrid|barcelona|andalu|sevill|córdoba|granada|málaga|malaga|cádiz|huelva|jaén|española/i;
     const pick = evs.find((e) => ES.test(e.text)) || evs[0];
     if (pick && pick.text) {
       const pl = await translateEsPl(pick.text);
@@ -527,7 +569,10 @@ function renderCountdown() {
   const toStart = Math.ceil((s - t) / 86400000);
   const toEnd = Math.ceil((e - t) / 86400000);
 
-  let label, num, sub, cls = "";
+  let label,
+    num,
+    sub,
+    cls = "";
   if (toStart > 0) {
     label = "⏳ Odliczanie do wyjazdu";
     num = String(toStart);
@@ -570,14 +615,25 @@ function weatherChip(dateStr) {
   const sev = wxSeverity(w);
   const cls = sev ? " wx-chip--" + sev : "";
   const badge =
-    sev === "storm" ? '<b class="wx-badge">⛈</b>'
-      : sev === "rain" ? '<b class="wx-badge">☔</b>'
-        : sev === "hot" ? '<b class="wx-badge">🔥</b>'
+    sev === "storm"
+      ? '<b class="wx-badge">⛈</b>'
+      : sev === "rain"
+        ? '<b class="wx-badge">☔</b>'
+        : sev === "hot"
+          ? '<b class="wx-badge">🔥</b>'
           : "";
   return (
-    '<span class="wx-chip' + cls + '" title="' + escapeHtml(w.label) + '">' +
+    '<span class="wx-chip' +
+    cls +
+    '" title="' +
+    escapeHtml(w.label) +
+    '">' +
     w.icon +
-    "<span>" + w.tmax + "°</span><span class=\"wx-chip__min\">" + w.tmin + "°</span>" +
+    "<span>" +
+    w.tmax +
+    '°</span><span class="wx-chip__min">' +
+    w.tmin +
+    "°</span>" +
     badge +
     "</span>"
   );
@@ -596,9 +652,12 @@ function weatherBlock(dateStr) {
   }
   const sev = wxSeverity(w);
   const sevLabel =
-    sev === "storm" ? "⛈ Burza — bądź ostrożna"
-      : sev === "rain" ? "☔ Deszcz — weź parasol"
-        : sev === "hot" ? "🔥 Upał — pij wodę, kapelusz"
+    sev === "storm"
+      ? "⛈ Burza — bądź ostrożna"
+      : sev === "rain"
+        ? "☔ Deszcz — weź parasol"
+        : sev === "hot"
+          ? "🔥 Upał — pij wodę, kapelusz"
           : "";
   return (
     `<div class="wx-block panel">` +
@@ -700,8 +759,7 @@ function renderHome() {
 
   const countdown = renderCountdown();
 
-  const liveWrap =
-    `<div class="content" style="padding-top:0.9rem">${countdown}${renderLiveStrip()}</div>`;
+  const liveWrap = `<div class="content" style="padding-top:0.9rem">${countdown}${renderLiveStrip()}</div>`;
 
   const cityList =
     `<section class="section">` +
@@ -713,14 +771,18 @@ function renderHome() {
           `<button class="btn btn--block" data-action="city" data-id="${escapeHtml(c.id)}">` +
           `<span>📍 ${escapeHtml(c.name)} <span class="btn__meta">· ${escapeHtml(c.dates)}</span></span>` +
           `<span class="btn__arrow">›</span>` +
-          `</button>`
+          `</button>`,
       )
       .join("") +
     `</div></section>`;
 
   const dayList =
     `<section class="section">` +
-    sectionHead("Dzień po dniu", "Plan podróży", "Wybierz dzień, aby zobaczyć szczegóły i pogodę.") +
+    sectionHead(
+      "Dzień po dniu",
+      "Plan podróży",
+      "Wybierz dzień, aby zobaczyć szczegóły i pogodę.",
+    ) +
     `<div class="day-list">` +
     days
       .map(
@@ -733,7 +795,7 @@ function renderHome() {
           `<span class="day-card__meta-row">${chip(city.name, "chip--signal")}${weatherChip(day.date)}</span>` +
           `</span>` +
           `<span class="btn__arrow">›</span>` +
-          `</button>`
+          `</button>`,
       )
       .join("") +
     `</div></section>`;
@@ -796,7 +858,11 @@ function checklistItem(key, label, meta, done) {
 function renderChecklists() {
   const checks = getChecks();
 
-  const attractionItems = TRIP.summaryAttractions.map((a) => ({ key: a.key, label: a.name, meta: a.city }));
+  const attractionItems = TRIP.summaryAttractions.map((a) => ({
+    key: a.key,
+    label: a.name,
+    meta: a.city,
+  }));
   const restaurantItems = [];
   const seenRes = new Set();
   TRIP.summaryRestaurants.forEach((r) => {
@@ -810,14 +876,22 @@ function renderChecklists() {
   const allDone = allCheck.filter((i) => isDone(checks, i.key)).length;
 
   let html = `<div>`;
-  html += sectionHead("Listy do odhaczania", "Checklisty", "Zaznacz co zrobiłaś — zapisuje się automatycznie.");
+  html += sectionHead(
+    "Listy do odhaczania",
+    "Checklisty",
+    "Zaznacz co zrobiłaś — zapisuje się automatycznie.",
+  );
   html += progressCard("Cały wyjazd", allCheck);
 
   html += `<div class="check-group panel">`;
   html += `<div class="check-group__title">🏛️ Atrakcje (${attractionItems.filter((i) => isDone(checks, i.key)).length}/${attractionItems.length})</div>`;
   attractionItems.forEach((it) => {
     const pin = pinAnchor(slug(it.meta), it.label, "pin-btn--inline");
-    html += '<div class="check-row">' + checklistItem(it.key, it.label, it.meta, isDone(checks, it.key)) + pin + "</div>";
+    html +=
+      '<div class="check-row">' +
+      checklistItem(it.key, it.label, it.meta, isDone(checks, it.key)) +
+      pin +
+      "</div>";
   });
   html += `</div>`;
 
@@ -825,14 +899,19 @@ function renderChecklists() {
   html += `<div class="check-group__title">🍽️ Restauracje (${restaurantItems.filter((i) => isDone(checks, i.key)).length}/${restaurantItems.length})</div>`;
   restaurantItems.forEach((it) => {
     const pin = pinAnchor(slug(it.meta), it.label, "pin-btn--inline");
-    html += '<div class="check-row">' + checklistItem(it.key, it.label, it.meta, isDone(checks, it.key)) + pin + "</div>";
+    html +=
+      '<div class="check-row">' +
+      checklistItem(it.key, it.label, it.meta, isDone(checks, it.key)) +
+      pin +
+      "</div>";
   });
   html += `</div>`;
 
   html += `<div class="check-group panel">`;
   html += `<div class="check-group__title">🧳 Rzeczy do zabrania (${packItems.filter((i) => isDone(checks, i.key)).length}/${packItems.length})</div>`;
   packItems.forEach((it) => {
-    html += `<button class="pack-item${isDone(checks, it.key) ? " is-done" : ""}" data-action="toggle" data-key="${escapeHtml(it.key)}">` +
+    html +=
+      `<button class="pack-item${isDone(checks, it.key) ? " is-done" : ""}" data-action="toggle" data-key="${escapeHtml(it.key)}">` +
       `<span class="pack-item__box">${isDone(checks, it.key) ? "✓" : ""}</span>` +
       `<span class="pack-item__label">${escapeHtml(it.label)}</span>` +
       `</button>`;
@@ -845,7 +924,11 @@ function renderChecklists() {
 
 function renderPhrases() {
   let html = `<div>`;
-  html += sectionHead("Rozmówki", "Hiszpański w pigułce", "Przydatne zwroty z wymową oraz numery alarmowe.");
+  html += sectionHead(
+    "Rozmówki",
+    "Hiszpański w pigułce",
+    "Przydatne zwroty z wymową oraz numery alarmowe.",
+  );
   html += `<div class="content">`;
 
   html += subhead("📞 Numery obowiązujące w Hiszpanii", "dotknij, aby zadzwonić");
@@ -890,7 +973,10 @@ function renderPhrases() {
 function renderInfo() {
   const general = TRIP.general || {};
   const generalRows = Object.keys(general)
-    .map((k) => `<div class="info-row"><div class="info-row__k">${escapeHtml(k)}</div><div class="info-row__v">${escapeHtml(general[k])}</div></div>`)
+    .map(
+      (k) =>
+        `<div class="info-row"><div class="info-row__k">${escapeHtml(k)}</div><div class="info-row__v">${escapeHtml(general[k])}</div></div>`,
+    )
     .join("");
 
   const routeCards = (TRIP.routes || [])
@@ -901,7 +987,7 @@ function renderInfo() {
         `<span class="chip chip--signal">${escapeHtml(r.time + (r.distance ? " · " + r.distance : ""))}</span></div>` +
         (r.notes ? `<div class="route-card__note">${escapeHtml(r.notes)}</div>` : "") +
         routeMapLink(r.from, r.to) +
-        `</div>`
+        `</div>`,
     )
     .join("");
 
@@ -917,8 +1003,13 @@ function renderInfo() {
       (g) =>
         `<div class="pack-group panel">` +
         `<div class="pack-group__title">${escapeHtml(g.label)} (${g.items.length})</div>` +
-        g.items.map((it) => `<div class="pack-item"><span class="pack-item__box"></span><span class="pack-item__label">${escapeHtml(it.label)}</span></div>`).join("") +
-        `</div>`
+        g.items
+          .map(
+            (it) =>
+              `<div class="pack-item"><span class="pack-item__box"></span><span class="pack-item__label">${escapeHtml(it.label)}</span></div>`,
+          )
+          .join("") +
+        `</div>`,
     )
     .join("");
 
@@ -950,7 +1041,7 @@ function renderFacts() {
     cats
       .map(
         (c) =>
-          `<button class="fact-chip${active === c.id ? " is-active" : ""}" data-action="facts-cat" data-cat="${escapeHtml(c.id)}">${c.icon} ${escapeHtml(c.label)}</button>`
+          `<button class="fact-chip${active === c.id ? " is-active" : ""}" data-action="facts-cat" data-cat="${escapeHtml(c.id)}">${c.icon} ${escapeHtml(c.label)}</button>`,
       )
       .join("") +
     `</div>`;
@@ -975,7 +1066,11 @@ function renderFacts() {
 
   return (
     `<div>` +
-    sectionHead("Dowiedz się więcej", "Ciekawostki o Hiszpanii", facts.length + " faktów · " + cats.length + " kategorii — wybierz kategorię") +
+    sectionHead(
+      "Dowiedz się więcej",
+      "Ciekawostki o Hiszpanii",
+      facts.length + " faktów · " + cats.length + " kategorii — wybierz kategorię",
+    ) +
     `<div class="content">` +
     chipsHtml +
     listHtml +
@@ -995,7 +1090,7 @@ function renderCity(city) {
         `<span class="day-card__meta-row">${weatherChip(d.date)}</span>` +
         `</span>` +
         `<span class="btn__arrow">›</span>` +
-        `</button>`
+        `</button>`,
     )
     .join("");
 
@@ -1047,7 +1142,9 @@ function attractionCard(a, done, cityId) {
     pin +
     `</div>` +
     (a.desc ? `<div class="attraction-card__desc">${escapeHtml(a.desc)}</div>` : "") +
-    (a.extras && a.extras.length ? `<div class="attraction-card__extra">${a.extras.map(escapeHtml).join("<br>")}</div>` : "") +
+    (a.extras && a.extras.length
+      ? `<div class="attraction-card__extra">${a.extras.map(escapeHtml).join("<br>")}</div>`
+      : "") +
     `</div>`
   );
 }
@@ -1056,7 +1153,13 @@ function renderDay(city, day) {
   const checks = getChecks();
 
   const itemList = day.items
-    .map((it) => '<div class="check-row">' + checklistItem(it.key, it.label, "", isDone(checks, it.key)) + itemPin(city.id, it.label) + "</div>")
+    .map(
+      (it) =>
+        '<div class="check-row">' +
+        checklistItem(it.key, it.label, "", isDone(checks, it.key)) +
+        itemPin(city.id, it.label) +
+        "</div>",
+    )
     .join("");
 
   const attractionCards = day.attractions
@@ -1067,9 +1170,10 @@ function renderDay(city, day) {
     .map((r) => restaurantRow(r, isDone(checks, r.key), city.id))
     .join("");
 
-  const tipsBlock = day.tips && day.tips.length
-    ? `<div class="tip"><div class="tip__title">💡 Wskazówki</div><ul>${day.tips.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>`
-    : "";
+  const tipsBlock =
+    day.tips && day.tips.length
+      ? `<div class="tip"><div class="tip__title">💡 Wskazówki</div><ul>${day.tips.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>`
+      : "";
 
   const driveBlock = day.drive
     ? `<div class="route-card panel"><div class="route-card__top"><span>🚗 ${escapeHtml(day.drive.from)} → ${escapeHtml(day.drive.to)}</span><span class="chip chip--signal">${escapeHtml(day.drive.time + (day.drive.distance ? " · " + day.drive.distance : ""))}</span></div>${routeMapLink(day.drive.from, day.drive.to)}</div>`
@@ -1083,8 +1187,12 @@ function renderDay(city, day) {
     `<div class="detail__header">` +
     `<button class="back-btn" data-action="back">‹ Wróć</button>` +
     `<div style="flex:1"></div>` +
-    (prev ? `<button class="back-btn" data-action="goto-day" data-num="${day.num - 1}">‹</button>` : "") +
-    (next ? `<button class="back-btn" data-action="goto-day" data-num="${day.num + 1}">›</button>` : "") +
+    (prev
+      ? `<button class="back-btn" data-action="goto-day" data-num="${day.num - 1}">‹</button>`
+      : "") +
+    (next
+      ? `<button class="back-btn" data-action="goto-day" data-num="${day.num + 1}">›</button>`
+      : "") +
     `</div>` +
     `<div class="detail__title">Dzień ${day.num} — ${escapeHtml(day.title)}</div>` +
     `<div class="detail__meta">` +
@@ -1093,13 +1201,21 @@ function renderDay(city, day) {
     (day.weekday ? chip(day.weekday, "") : "") +
     (weatherChip(day.date) ? weatherChip(day.date) : "") +
     `</div>` +
-    (day.theme ? `<div class="detail__body" style="padding-bottom:0"><div class="tip"><div class="tip__title">Temat dnia</div><p>${escapeHtml(day.theme)}</p></div></div>` : "") +
+    (day.theme
+      ? `<div class="detail__body" style="padding-bottom:0"><div class="tip"><div class="tip__title">Temat dnia</div><p>${escapeHtml(day.theme)}</p></div></div>`
+      : "") +
     `<div class="detail__body">` +
     weatherBlock(day.date) +
     driveBlock +
-    (day.items.length ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Plan dnia</h2></div><div class="info-table panel">${itemList}</div>` : "") +
-    (day.attractions.length ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Atrakcje</h2></div>${attractionCards}` : "") +
-    (day.restaurants.length ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Restauracje</h2></div><div class="info-table panel">${restaurantRows}</div>` : "") +
+    (day.items.length
+      ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Plan dnia</h2></div><div class="info-table panel">${itemList}</div>`
+      : "") +
+    (day.attractions.length
+      ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Atrakcje</h2></div>${attractionCards}`
+      : "") +
+    (day.restaurants.length
+      ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Restauracje</h2></div><div class="info-table panel">${restaurantRows}</div>`
+      : "") +
     tipsBlock +
     `</div><div class="safe-bottom"></div></div>`
   );

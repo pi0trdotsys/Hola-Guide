@@ -66,7 +66,9 @@ function Index() {
               <div className="flex items-center gap-4">
                 <span className="label-mono">{BASES[day.base].name}</span>
                 <span className="font-mono text-sm text-sun">{day.weather.tempMax}°</span>
-                <span className="font-mono text-signal transition-transform group-hover:translate-x-1">→</span>
+                <span className="font-mono text-signal transition-transform group-hover:translate-x-1">
+                  →
+                </span>
               </div>
             </Link>
           ))}
@@ -83,13 +85,22 @@ function Index() {
         <div className="panel rounded-sm p-5">
           <h2 className="label-mono">Skróty</h2>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link to="/rozmowki" className="rounded-sm border border-border px-3 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-signal hover:text-signal">
+            <Link
+              to="/rozmowki"
+              className="rounded-sm border border-border px-3 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-signal hover:text-signal"
+            >
               Rozmówki
             </Link>
-            <Link to="/hiszpania" className="rounded-sm border border-border px-3 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-signal hover:text-signal">
+            <Link
+              to="/hiszpania"
+              className="rounded-sm border border-border px-3 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-signal hover:text-signal"
+            >
               Kultura i tradycje
             </Link>
-            <Link to="/miejsca" className="rounded-sm border border-border px-3 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-signal hover:text-signal">
+            <Link
+              to="/miejsca"
+              className="rounded-sm border border-border px-3 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-signal hover:text-signal"
+            >
               Gdzie się zatrzymać
             </Link>
           </div>

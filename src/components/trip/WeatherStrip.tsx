@@ -10,7 +10,9 @@ export function WeatherStrip({ weather }: { weather: Weather }) {
 
   return (
     <div className="panel flex flex-wrap items-center gap-x-6 gap-y-3 rounded-sm px-4 py-3">
-      <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-sun">{weather.condition}</span>
+      <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-sun">
+        {weather.condition}
+      </span>
       <div className="flex flex-1 flex-wrap gap-x-6 gap-y-2">
         {cells.map((c) => (
           <div key={c.k} className="flex items-baseline gap-2">

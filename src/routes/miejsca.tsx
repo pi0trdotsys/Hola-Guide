@@ -8,10 +8,14 @@ export const Route = createFileRoute("/miejsca")({
       { title: "Miejsca — noclegi, jedzenie i widoki" },
       {
         name: "description",
-        content: "Gdzie się zatrzymać i co zjeść w Maladze, Tolox i Esteponie — noclegi, plaże, punkty widokowe.",
+        content:
+          "Gdzie się zatrzymać i co zjeść w Maladze, Tolox i Esteponie — noclegi, plaże, punkty widokowe.",
       },
       { property: "og:title", content: "Miejsca — noclegi, jedzenie i widoki" },
-      { property: "og:description", content: "Wybrane adresy w Maladze, Tolox i Esteponie z orientacyjnymi cenami." },
+      {
+        property: "og:description",
+        content: "Wybrane adresy w Maladze, Tolox i Esteponie z orientacyjnymi cenami.",
+      },
     ],
   }),
   component: PlacesPage,
@@ -37,7 +41,9 @@ function PlacesPage() {
               {PLACES.filter((p) => p.base === base.id).map((p) => (
                 <article key={p.name} className="panel rounded-sm p-5">
                   <div className="flex items-baseline justify-between gap-3">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-terra">{p.category}</p>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-terra">
+                      {p.category}
+                    </p>
                     <p className="font-mono text-[11px] text-signal">{p.price}</p>
                   </div>
                   <h3 className="mt-2 font-display text-lg tracking-tight">{p.name}</h3>
