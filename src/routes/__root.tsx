@@ -14,7 +14,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -81,10 +80,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Andalucía 20–29.08 — NullPointerStudio" },
-      { name: "description", content: "Przewodnik po wyjeździe do Andaluzji: dzień po dniu, rozmówki, kultura, pogoda." },
+      {
+        name: "description",
+        content: "Przewodnik po wyjeździe do Andaluzji: dzień po dniu, rozmówki, kultura, pogoda.",
+      },
       { name: "author", content: "NullPointerStudio" },
       { property: "og:title", content: "Andalucía 20–29.08 — NullPointerStudio" },
-      { property: "og:description", content: "Przewodnik po wyjeździe do Andaluzji: dzień po dniu, rozmówki, kultura, pogoda." },
+      {
+        property: "og:description",
+        content: "Przewodnik po wyjeździe do Andaluzji: dzień po dniu, rozmówki, kultura, pogoda.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -139,4 +144,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-

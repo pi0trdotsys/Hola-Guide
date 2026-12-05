@@ -10,7 +10,9 @@ export function PageHeading({ eyebrow, title, description }: PageHeadingProps) {
       <p className="label-mono">{eyebrow}</p>
       <h1 className="mt-3 font-display text-4xl font-medium tracking-tight sm:text-5xl">{title}</h1>
       {description ? (
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          {description}
+        </p>
       ) : null}
     </div>
   );

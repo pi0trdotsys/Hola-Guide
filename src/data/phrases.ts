@@ -36,7 +36,11 @@ export const PHRASE_GROUPS: PhraseGroup[] = [
       { pl: "Poproszę kartę", es: "La carta, por favor", say: "la karta por fawor" },
       { pl: "Co pan poleca?", es: "¿Qué me recomienda?", say: "ke me rekomjenda" },
       { pl: "Poproszę rachunek", es: "La cuenta, por favor", say: "la kuenta por fawor" },
-      { pl: "Bez mięsa / wegetariańskie", es: "Sin carne / vegetariano", say: "sin karne / wechetarjano" },
+      {
+        pl: "Bez mięsa / wegetariańskie",
+        es: "Sin carne / vegetariano",
+        say: "sin karne / wechetarjano",
+      },
       { pl: "Woda niegazowana", es: "Agua sin gas", say: "agua sin gas" },
       { pl: "Piwo małe", es: "Una caña", say: "una kania" },
     ],
@@ -59,9 +63,21 @@ export const PHRASE_GROUPS: PhraseGroup[] = [
     hint: "Check-in bez stresu",
     items: [
       { pl: "Mam rezerwację", es: "Tengo una reserva", say: "tengo una reserwa" },
-      { pl: "O której jest wymeldowanie?", es: "¿A qué hora es la salida?", say: "a ke ora es la salida" },
-      { pl: "Klimatyzacja nie działa", es: "El aire acondicionado no funciona", say: "el ajre akondisjonado no funsjona" },
-      { pl: "Czy mogę zostawić bagaż?", es: "¿Puedo dejar la maleta?", say: "puedo dechar la maleta" },
+      {
+        pl: "O której jest wymeldowanie?",
+        es: "¿A qué hora es la salida?",
+        say: "a ke ora es la salida",
+      },
+      {
+        pl: "Klimatyzacja nie działa",
+        es: "El aire acondicionado no funciona",
+        say: "el ajre akondisjonado no funsjona",
+      },
+      {
+        pl: "Czy mogę zostawić bagaż?",
+        es: "¿Puedo dejar la maleta?",
+        say: "puedo dechar la maleta",
+      },
     ],
   },
   {

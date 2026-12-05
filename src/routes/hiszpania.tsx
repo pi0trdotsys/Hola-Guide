@@ -8,10 +8,14 @@ export const Route = createFileRoute("/hiszpania")({
       { title: "Hiszpania — kultura, tradycje i praktyka" },
       {
         name: "description",
-        content: "Rytm dnia, tapas, ferie i savoir-vivre w Andaluzji plus praktyczne informacje na wyjazd.",
+        content:
+          "Rytm dnia, tapas, ferie i savoir-vivre w Andaluzji plus praktyczne informacje na wyjazd.",
       },
       { property: "og:title", content: "Hiszpania — kultura, tradycje i praktyka" },
-      { property: "og:description", content: "Co warto wiedzieć o Andaluzji przed wyjazdem: zwyczaje, jedzenie, święta." },
+      {
+        property: "og:description",
+        content: "Co warto wiedzieć o Andaluzji przed wyjazdem: zwyczaje, jedzenie, święta.",
+      },
     ],
   }),
   component: SpainPage,
@@ -37,7 +41,10 @@ function SpainPage() {
 
       <div className="mt-12 space-y-10">
         {CULTURE_TOPICS.map((t, i) => (
-          <section key={t.id} className="grid gap-5 border-t border-border pt-8 lg:grid-cols-[1fr_1.6fr]">
+          <section
+            key={t.id}
+            className="grid gap-5 border-t border-border pt-8 lg:grid-cols-[1fr_1.6fr]"
+          >
             <div>
               <p className="font-mono text-[11px] text-signal">{String(i + 1).padStart(2, "0")}</p>
               <h2 className="mt-2 font-display text-2xl tracking-tight">{t.title}</h2>

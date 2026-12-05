@@ -174,7 +174,11 @@ function parseMap(lines, i, indent) {
       obj[key] = parseInlineArray(val);
     } else if (val.startsWith("- ")) {
       const seq = [parseScalar(val.slice(2).trim())];
-      while (i < lines.length && indentOf(lines[i]) === indent + 2 && lines[i].trim().startsWith("- ")) {
+      while (
+        i < lines.length &&
+        indentOf(lines[i]) === indent + 2 &&
+        lines[i].trim().startsWith("- ")
+      ) {
         seq.push(parseScalar(lines[i].trim().slice(2).trim()));
         i++;
       }
@@ -262,7 +266,10 @@ export function parseMarkdown(text) {
   const normalizeRoute = (r) => ({
     from: r.from || "",
     to: r.to || "",
-    distance: r.distance_km !== undefined && r.distance_km !== null ? stripQuotes(String(r.distance_km)) : "",
+    distance:
+      r.distance_km !== undefined && r.distance_km !== null
+        ? stripQuotes(String(r.distance_km))
+        : "",
     time: r.time_approx ? stripQuotes(String(r.time_approx)) : "",
     notes: r.notes ? stripQuotes(String(r.notes)) : "",
   });
@@ -270,7 +277,10 @@ export function parseMarkdown(text) {
   const normalizeDrive = (d) => ({
     from: d.from || "",
     to: d.to || "",
-    distance: d.distance_km !== undefined && d.distance_km !== null ? stripQuotes(String(d.distance_km)) : "",
+    distance:
+      d.distance_km !== undefined && d.distance_km !== null
+        ? stripQuotes(String(d.distance_km))
+        : "",
     time: d.time_approx ? stripQuotes(String(d.time_approx)) : "",
   });
 
@@ -364,7 +374,10 @@ export function parseMarkdown(text) {
         const p = rest.indexOf("(");
         if (p !== -1) {
           title = rest.slice(0, p).trim();
-          const inside = rest.slice(p + 1).replace(/\)$/, "").trim();
+          const inside = rest
+            .slice(p + 1)
+            .replace(/\)$/, "")
+            .trim();
           const parts = inside.split(",");
           dateLabel = (parts[0] || "").trim();
           weekday = (parts[1] || "").trim();
@@ -468,7 +481,9 @@ export function parseMarkdown(text) {
             let desc = "";
             if (bold) {
               name = bold[1].trim();
-              desc = stripMd(bold[2]).trim().replace(/^[-–—:.\s]+/, "");
+              desc = stripMd(bold[2])
+                .trim()
+                .replace(/^[-–—:.\s]+/, "");
             } else {
               name = stripMd(text);
             }

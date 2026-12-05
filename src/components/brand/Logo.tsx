@@ -15,7 +15,16 @@ export function Logo({ size = 28, withWordmark = true }: LogoProps) {
         aria-hidden="true"
         className="text-signal"
       >
-        <rect x="1" y="1" width="30" height="30" rx="3" className="stroke-current" strokeWidth="1.5" opacity="0.5" />
+        <rect
+          x="1"
+          y="1"
+          width="30"
+          height="30"
+          rx="3"
+          className="stroke-current"
+          strokeWidth="1.5"
+          opacity="0.5"
+        />
         <circle cx="16" cy="16" r="7.5" className="stroke-current" strokeWidth="1.5" />
         <path d="M9 9 L23 23" className="stroke-current" strokeWidth="1.5" />
         <circle cx="16" cy="16" r="1.6" className="fill-current" />

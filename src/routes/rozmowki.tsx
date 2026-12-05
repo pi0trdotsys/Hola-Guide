@@ -8,10 +8,14 @@ export const Route = createFileRoute("/rozmowki")({
       { title: "Rozmówki hiszpańskie — zwroty na wyjazd" },
       {
         name: "description",
-        content: "Podstawowe zwroty po hiszpańsku z uproszczoną wymową: bar, restauracja, nocleg, droga, sytuacje awaryjne.",
+        content:
+          "Podstawowe zwroty po hiszpańsku z uproszczoną wymową: bar, restauracja, nocleg, droga, sytuacje awaryjne.",
       },
       { property: "og:title", content: "Rozmówki hiszpańskie — zwroty na wyjazd" },
-      { property: "og:description", content: "Zwroty po hiszpańsku z wymową dla Polaka, pogrupowane sytuacyjnie." },
+      {
+        property: "og:description",
+        content: "Zwroty po hiszpańsku z wymową dla Polaka, pogrupowane sytuacyjnie.",
+      },
     ],
   }),
   component: PhrasesPage,
@@ -47,7 +51,10 @@ function PhrasesPage() {
             </div>
             <ul className="divide-y divide-border">
               {group.items.map((p) => (
-                <li key={p.es} className="grid gap-1 py-4 sm:grid-cols-3 sm:items-baseline sm:gap-6">
+                <li
+                  key={p.es}
+                  className="grid gap-1 py-4 sm:grid-cols-3 sm:items-baseline sm:gap-6"
+                >
                   <span className="text-sm text-muted-foreground">{p.pl}</span>
                   <span className="font-display text-lg tracking-tight">{p.es}</span>
                   <span className="font-mono text-sm text-signal">[{p.say}]</span>
