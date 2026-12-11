@@ -71,4 +71,4 @@ Aktywny (Active)
 
 ## Licencja
 
-Brak pliku licencji (No license file yet).
+MIT - zobacz [LICENSE](LICENSE).
