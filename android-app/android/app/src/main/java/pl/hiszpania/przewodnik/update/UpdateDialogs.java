@@ -23,7 +23,7 @@ import java.util.List;
  */
 public final class UpdateDialogs implements AppUpdater.Listener {
     private final Activity activity;
-    private final UpdateTexts texts;
+    private UpdateTexts texts;
     private AlertDialog dialog;
     private boolean news;
     private TextView changes;
@@ -37,6 +37,12 @@ public final class UpdateDialogs implements AppUpdater.Listener {
         UpdateNotice.language(activity, texts);
         AppUpdater.start(activity.getApplication());
         AppUpdater.listen(this);
+    }
+
+    /** Words for the next window and the notification, for an app whose own language switch is on another screen. */
+    public void setTexts(UpdateTexts texts) {
+        this.texts = texts;
+        UpdateNotice.language(activity, texts);
     }
 
     public void detach() {

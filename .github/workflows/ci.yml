@@ -30,6 +30,8 @@ jobs:
       - name: Lint
         run: |
           bun run lint
+      - name: Every text of the guide exists in Polish and English
+        run: node --test android-app/i18n.test.mjs
       - name: Build
         run: |
           bun run build

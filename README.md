@@ -21,13 +21,13 @@ This guide was made for exactly one trip: Málaga, then Tolox in the mountains, 
 Hola Guide is an Android app with a card for every day. The plan, the restaurants, the packing list and the Spanish for "the bill, please"
 are in one place, and everything except the live data works without the internet.
 
-The app is in Polish. The repository also keeps the first design of the guide, a [web mock-up](#the-web-mock-up).
+The app is in English and Polish. The repository also keeps the first design of the guide, a [web mock-up](#the-web-mock-up).
 
 ## Screenshots
 
 | Start | One day | Checklists | Phrasebook | Facts |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/home.png" width="160" alt="Start screen: six days left, 27 degrees in Málaga, the EUR/PLN rate, the petrol price and the towns of the trip"> | <img src="docs/screenshots/day.png" width="160" alt="Day 2 in Málaga: the theme of the day, a sunny forecast with 20 to 29 degrees, and sights with prices and map pins"> | <img src="docs/screenshots/checklists.png" width="160" alt="Checklists: 27 of 40 things done, and a list of sights with ticks and map pins"> | <img src="docs/screenshots/phrases.png" width="160" alt="Phrasebook: basic phrases in Polish and Spanish with their pronunciation"> | <img src="docs/screenshots/facts.png" width="160" alt="136 facts about Spain in 13 categories, with buttons that choose a category"> |
+| <img src="docs/screenshots/home.png" width="160" alt="Start screen: six days left, 27 degrees in Málaga, the EUR/PLN rate, the petrol price and the towns of the trip"> | <img src="docs/screenshots/day.png" width="160" alt="Day 2 in Málaga: the theme of the day, a sunny forecast with 20 to 29 degrees, and sights with prices and map pins"> | <img src="docs/screenshots/checklists.png" width="160" alt="Checklists: 27 of 40 things done, and a list of sights with ticks and map pins"> | <img src="docs/screenshots/phrases.png" width="160" alt="Phrasebook: basic phrases in English and Spanish with their pronunciation"> | <img src="docs/screenshots/facts.png" width="160" alt="136 facts about Spain in 13 categories, with buttons that choose a category"> |
 
 The weather and the prices in the pictures are sample data.
 
@@ -39,11 +39,12 @@ The weather and the prices in the pictures are sample data.
   history, refreshed once a day.
 - **Forecast with warnings**: up to 16 days ahead, with a warning about rain, storms and heat.
 - **Checklists**: sights, restaurants and things to pack, with the progress of the whole trip.
-- **Phrasebook**: 28 phrases for the restaurant, the road, the hotel and the shop, with the pronunciation spelled the Polish way, and
-  emergency numbers you can dial with one tap.
+- **Phrasebook**: 28 phrases for the restaurant, the road, the hotel and the shop, with the pronunciation spelled the English way (or the
+  Polish way in Polish), and emergency numbers you can dial with one tap.
 - **Facts about Spain**: 136 of them in 13 categories, from history and traditions to food and sport.
 - **Maps**: pins open the sights and restaurants in Google Maps, and every drive of the trip opens as a route.
 - **Text size**: the A− and A+ buttons in the top bar make the text smaller or larger.
+- **English and Polish**: the guide follows your phone, and you can switch the language in the Info tab.
 - **Updates from inside the app**: it finds a new version by itself and installs it after you agree, see [Update](#update).
 
 ## Getting started
@@ -61,6 +62,9 @@ From version 1.6.0 the app updates itself. When you open it, at most every 6 hou
 has changed since yours and installs the update after you tap **Zaktualizuj** (Update). **Później** (Later) hides the window for a day.
 The app accepts only a file that comes from this repository, matches the SHA-256 checksum given by GitHub and has the same signature as the
 installed app. Your checklists stay.
+
+About once a day it also checks in the background, even if you never open it, and sends one notification per version, with the list of
+changes and an **Update** button. A checkbox in the updates window turns the notifications off.
 
 The button at the bottom of the **Info** tab shows your version, checks for a new one on demand and opens the history of changes. Versions
 up to 1.5.0 cannot update themselves, so install 1.6.0 by hand once.
@@ -101,7 +105,8 @@ paths below start in `android-app/`, and the scripts are run there too.
 | The date and the route in the headings | `www/index.html`, `www/app.js` | |
 | Icon | `gen-icons.py` | `python3 gen-icons.py` (needs Pillow) |
 
-Then build the app again. The full description is in [`android-app/README.md`](android-app/README.md) (in Polish).
+Then add the English texts to [`www/en.js`](android-app/www/en.js), check them with `node --test android-app/i18n.test.mjs` and build the app
+again. The full description is in [`android-app/README.md`](android-app/README.md) (in Polish).
 
 ## The web mock-up
 
@@ -132,9 +137,9 @@ When you open the app, it asks these services for data, most of them once a day:
 | Frankfurter, `api.frankfurter.dev` | the EUR/PLN rate |
 | Spanish government, `sedeaplicaciones.minetur.gob.es` | petrol prices in the province of Málaga |
 | Wikimedia, `api.wikimedia.org` | an event from this day in history |
-| MyMemory, `api.mymemory.translated.net` | the Polish translation of that event |
+| MyMemory, `api.mymemory.translated.net` | the English or Polish translation of that event |
 | Google Fonts, `fonts.googleapis.com` and `fonts.gstatic.com` | the Inter typeface |
-| GitHub, `api.github.com` | new versions, at most every 6 hours; one is downloaded only after you agree |
+| GitHub, `api.github.com` | new versions, at most every 6 hours when you open the app and about once a day in the background; one is downloaded only after you agree |
 
 Each of them sees your IP address, as any website does, but gets nothing about you or your checklists. Google Maps opens only when you tap a
 pin or a route. Before the first update Android asks you to allow Hola Guide to install apps. If you use Android's own backup, the system
@@ -177,7 +182,6 @@ with its editor, so never rewrite the published history.
 
 Active. Known limits:
 
-- The app and its content are only in Polish.
 - It was made for one trip. For another one you also have to change a few things in the code, see [Changing the trip](#changing-the-trip).
 - On Android 7.0 and older the app shows a new version but cannot download it, because such an old system does not trust the certificate of
   GitHub's file server. Install the new APK by hand there.

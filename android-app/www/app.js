@@ -22,7 +22,32 @@ const LS = {
   weather: "hiszpania.weather",
   current: "hiszpania.current",
   news: "hiszpania.news",
+  lang: "hiszpania.lang",
 };
+
+// ---------- język ----------
+// Teksty w kodzie i danych są po polsku, a en.js ma ich angielskie odpowiedniki.
+const EN = window.__EN__ || { ui: {}, trip: {}, facts: {} };
+const EN_TEXTS = { ...EN.trip, ...EN.ui };
+
+function readLangChoice() {
+  const v = localStorage.getItem(LS.lang);
+  return v === "pl" || v === "en" ? v : "system";
+}
+
+function currentLang() {
+  const choice = readLangChoice();
+  if (choice !== "system") return choice;
+  return String(navigator.language).toLowerCase().split("-")[0] === "pl" ? "pl" : "en";
+}
+
+let lang = currentLang();
+
+/** Tekst w wybranym języku; {nazwa} zastępuje wartość z vars. */
+function t(pl, vars) {
+  const text = lang === "en" ? (EN_TEXTS[pl] ?? pl) : pl;
+  return vars ? text.replace(/\{(\w+)\}/g, (_, k) => vars[k]) : text;
+}
 
 const ZOOM_MIN = -3;
 const ZOOM_MAX = 8;
@@ -212,7 +237,9 @@ function routeMapLink(from, to) {
     '<a class="route-card__map" href="' +
     escapeHtml(mapsDirUrl(from, to)) +
     '" target="_blank" rel="noopener">' +
-    "🗺️ Podgląd trasy na mapie</a>"
+    "🗺️ " +
+    t("Podgląd trasy na mapie") +
+    "</a>"
   );
 }
 
@@ -230,9 +257,13 @@ function pinAnchorByKey(placeKey, extraClass) {
     '" href="' +
     escapeHtml(href) +
     '" target="_blank" rel="noopener" ' +
-    'aria-label="Zobacz na mapie: ' +
+    'aria-label="' +
+    t("Zobacz na mapie") +
+    ": " +
     escapeHtml(p.label) +
-    '" title="Zobacz na mapie">📍</a>'
+    '" title="' +
+    t("Zobacz na mapie") +
+    '">📍</a>'
   );
 }
 
@@ -409,10 +440,10 @@ async function refreshWeather() {
         const r = await fetch(url);
         const j = await r.json();
         if (j && j.daily && j.daily.time) {
-          j.daily.time.forEach((t, i) => {
+          j.daily.time.forEach((date, i) => {
             const code = j.daily.weather_code[i];
             const w = WMO[code] || ["🌡️", "Zmienna"];
-            byDate[t] = {
+            byDate[date] = {
               code,
               icon: w[0],
               label: w[1],
@@ -480,12 +511,13 @@ function loadCurrent() {
 const NEWS_FALLBACK =
   "Dziś w Hiszpanii — słoneczna Andaluzja i lokalne fiesty. Sprawdź plan dnia poniżej.";
 
-async function translateEsPl(text) {
+async function translateNews(text) {
   try {
     const r = await fetch(
       "https://api.mymemory.translated.net/get?q=" +
         encodeURIComponent(text.slice(0, 480)) +
-        "&langpair=es|pl",
+        "&langpair=es|" +
+        lang,
     );
     const j = await r.json();
     const out = j && j.responseData && j.responseData.translatedText;
@@ -509,29 +541,30 @@ async function refreshNews() {
     const evs = (j && j.events) || [];
     if (!evs.length) {
       NEWS = { text: NEWS_FALLBACK };
-      saveJSON(LS.news, { date: todayStr(), text: NEWS_FALLBACK });
+      saveJSON(LS.news, { date: todayStr(), text: NEWS_FALLBACK, lang });
       return;
     }
     const ES =
       /españa|español|madrid|barcelona|andalu|sevill|córdoba|granada|málaga|malaga|cádiz|huelva|jaén|española/i;
     const pick = evs.find((e) => ES.test(e.text)) || evs[0];
     if (pick && pick.text) {
-      const pl = await translateEsPl(pick.text);
-      NEWS = { text: pl || NEWS_FALLBACK, es: pick.text };
-      saveJSON(LS.news, { date: todayStr(), text: NEWS.text });
+      const translated = await translateNews(pick.text);
+      NEWS = { text: translated || NEWS_FALLBACK, es: pick.text };
+      saveJSON(LS.news, { date: todayStr(), text: NEWS.text, lang });
     } else {
       NEWS = { text: NEWS_FALLBACK };
-      saveJSON(LS.news, { date: todayStr(), text: NEWS_FALLBACK });
+      saveJSON(LS.news, { date: todayStr(), text: NEWS_FALLBACK, lang });
     }
   } catch {
     NEWS = { text: NEWS_FALLBACK };
-    saveJSON(LS.news, { date: todayStr(), text: NEWS_FALLBACK });
+    saveJSON(LS.news, { date: todayStr(), text: NEWS_FALLBACK, lang });
   }
 }
 
 function loadNews() {
   const c = loadJSON(LS.news);
-  if (c && c.date === todayStr() && c.text) {
+  // Wpis bez języka zapisała wersja, która miała tylko polski.
+  if (c && c.date === todayStr() && c.text && (c.lang || "pl") === lang) {
     NEWS = { text: c.text };
     return false;
   }
@@ -561,44 +594,57 @@ function tripDates() {
 
 function fmtShort(dateStr) {
   const p = String(dateStr).split("-");
-  return p[2] + "." + p[1] + "." + p[0];
+  if (lang === "pl") return p[2] + "." + p[1] + "." + p[0];
+  return new Date(Date.UTC(p[0], p[1] - 1, p[2])).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 function renderCountdown() {
   const { start, end, total } = tripDates();
   if (!start || !end) return "";
-  const t = Date.parse(todayStr());
+  const today = Date.parse(todayStr());
   const s = Date.parse(start);
   const e = Date.parse(end);
-  const toStart = Math.ceil((s - t) / 86400000);
-  const toEnd = Math.ceil((e - t) / 86400000);
+  const toStart = Math.ceil((s - today) / 86400000);
+  const toEnd = Math.ceil((e - today) / 86400000);
 
   let label,
     num,
     sub,
     cls = "";
   if (toStart > 0) {
-    label = "⏳ Odliczanie do wyjazdu";
+    label = t("⏳ Odliczanie do wyjazdu");
     num = String(toStart);
-    sub = (toStart === 1 ? "dzień · wylot " : "dni · wylot ") + fmtShort(start);
+    sub = t(toStart === 1 ? "dzień · wylot {date}" : "dni · wylot {date}", {
+      date: fmtShort(start),
+    });
   } else if (toStart === 0) {
-    label = "✈️ Dziś wyjazd!";
+    label = t("✈️ Dziś wyjazd!");
     num = "¡Hola!";
-    sub = "start urlopu · " + fmtShort(start);
+    sub = t("start urlopu · {date}", { date: fmtShort(start) });
     cls = " countdown--live";
   } else if (toEnd > 0) {
-    const dayNo = Math.min(total, Math.max(1, Math.floor((t - s) / 86400000) + 1));
-    label = "🌴 Urlop trwa — do końca";
+    const dayNo = Math.min(total, Math.max(1, Math.floor((today - s) / 86400000) + 1));
+    label = t("🌴 Urlop trwa — do końca");
     num = String(toEnd);
-    sub = (toEnd === 1 ? "dzień" : "dni") + " do końca urlopu · dzień " + dayNo + " z " + total;
+    sub = t(
+      toEnd === 1
+        ? "dzień do końca urlopu · dzień {day} z {total}"
+        : "dni do końca urlopu · dzień {day} z {total}",
+      { day: dayNo, total },
+    );
     cls = " countdown--live";
   } else if (toEnd === 0) {
-    label = "🏁 Ostatni dzień urlopu";
+    label = t("🏁 Ostatni dzień urlopu");
     num = "¡Adiós!";
-    sub = "powrót " + fmtShort(end);
+    sub = t("powrót {date}", { date: fmtShort(end) });
     cls = " countdown--live";
   } else {
-    label = "✅ Urlop zakończony";
+    label = t("✅ Urlop zakończony");
     num = "👋";
     sub = "¡Hasta luego, España!";
   }
@@ -630,7 +676,7 @@ function weatherChip(dateStr) {
     '<span class="wx-chip' +
     cls +
     '" title="' +
-    escapeHtml(w.label) +
+    escapeHtml(t(w.label)) +
     '">' +
     w.icon +
     "<span>" +
@@ -649,25 +695,25 @@ function weatherBlock(dateStr) {
   if (!w) {
     return (
       `<div class="wx-block panel">` +
-      `<div class="wx-block__row"><span class="wx-block__k">🌡️ Prognoza</span>` +
-      `<span class="wx-block__v wx-block__v--dim">pokaże się, gdy data wejdzie w okno 16 dni (odświeżamy codziennie)</span></div>` +
+      `<div class="wx-block__row"><span class="wx-block__k">🌡️ ${t("Prognoza")}</span>` +
+      `<span class="wx-block__v wx-block__v--dim">${t("pokaże się, gdy data wejdzie w okno 16 dni (odświeżamy codziennie)")}</span></div>` +
       `</div>`
     );
   }
   const sev = wxSeverity(w);
   const sevLabel =
     sev === "storm"
-      ? "⛈ Burza — bądź ostrożna"
+      ? t("⛈ Burza — bądź ostrożna")
       : sev === "rain"
-        ? "☔ Deszcz — weź parasol"
+        ? t("☔ Deszcz — weź parasol")
         : sev === "hot"
-          ? "🔥 Upał — pij wodę, kapelusz"
+          ? t("🔥 Upał — pij wodę, kapelusz")
           : "";
   return (
     `<div class="wx-block panel">` +
-    `<div class="wx-block__row"><span class="wx-block__k">🌡️ Prognoza</span>` +
-    `<span class="wx-block__v">${w.icon} ${escapeHtml(w.label)}</span></div>` +
-    `<div class="wx-block__row"><span class="wx-block__k">Temperatura</span>` +
+    `<div class="wx-block__row"><span class="wx-block__k">🌡️ ${t("Prognoza")}</span>` +
+    `<span class="wx-block__v">${w.icon} ${escapeHtml(t(w.label))}</span></div>` +
+    `<div class="wx-block__row"><span class="wx-block__k">${t("Temperatura")}</span>` +
     `<span class="wx-block__v">${w.tmin}° / ${w.tmax}°C</span></div>` +
     (sevLabel ? `<div class="wx-block__alert">${sevLabel}</div>` : "") +
     `</div>`
@@ -684,10 +730,10 @@ function weatherAlerts() {
     const sev = wxSeverity(w);
     if (!sev || seen[sev]) return;
     seen[sev] = true;
-    const label = day.dateLabel;
-    if (sev === "storm") out.push("⛈ burza · " + label);
-    else if (sev === "rain") out.push("☔ deszcz · " + label);
-    else if (sev === "hot") out.push("🔥 upał · " + label);
+    const label = t(day.dateLabel);
+    if (sev === "storm") out.push("⛈ " + t("burza") + " · " + label);
+    else if (sev === "rain") out.push("☔ " + t("deszcz") + " · " + label);
+    else if (sev === "hot") out.push("🔥 " + t("upał") + " · " + label);
   });
   return out;
 }
@@ -696,37 +742,37 @@ function weatherAlerts() {
 function sectionHead(kicker, title, lead) {
   return (
     `<div class="section__head">` +
-    (kicker ? `<p class="section__kicker">${escapeHtml(kicker)}</p>` : "") +
-    `<h2 class="section__title">${escapeHtml(title)}</h2>` +
-    (lead ? `<p class="section__lead">${escapeHtml(lead)}</p>` : "") +
+    (kicker ? `<p class="section__kicker">${escapeHtml(t(kicker))}</p>` : "") +
+    `<h2 class="section__title">${escapeHtml(t(title))}</h2>` +
+    (lead ? `<p class="section__lead">${escapeHtml(t(lead))}</p>` : "") +
     `</div>`
   );
 }
 
 function subhead(text, hint) {
   return (
-    `<div class="subhead"><span>${text}</span>` +
-    (hint ? `<span class="subhead__hint">${escapeHtml(hint)}</span>` : "") +
+    `<div class="subhead"><span>${t(text)}</span>` +
+    (hint ? `<span class="subhead__hint">${escapeHtml(t(hint))}</span>` : "") +
     `</div>`
   );
 }
 
 function chip(text, cls) {
   if (!text) return "";
-  return `<span class="chip ${cls || ""}">${escapeHtml(text)}</span>`;
+  return `<span class="chip ${cls || ""}">${escapeHtml(t(text))}</span>`;
 }
 
 // ---------- pasek live (kurs/paliwo/pogoda/alert/news) ----------
 function renderLiveStrip() {
   let stats = "";
   stats +=
-    `<div class="live-cell"><span class="live-cell__k">Teraz Málaga</span>` +
+    `<div class="live-cell"><span class="live-cell__k">${t("Teraz Málaga")}</span>` +
     `<span class="live-cell__v">${CURRENT ? CURRENT.icon + " " + CURRENT.temp + "°" : "…"}</span></div>`;
   stats +=
     `<div class="live-cell"><span class="live-cell__k">EUR/PLN</span>` +
-    `<span class="live-cell__v">${FX ? FX.rate.toFixed(3) : "…"} zł</span></div>`;
+    `<span class="live-cell__v">${FX ? FX.rate.toFixed(3) : "…"} ${t("zł")}</span></div>`;
   stats +=
-    `<div class="live-cell"><span class="live-cell__k">Benzyna 95</span>` +
+    `<div class="live-cell"><span class="live-cell__k">${t("Benzyna 95")}</span>` +
     `<span class="live-cell__v">${FUEL ? FUEL.avg.toFixed(3) : "…"} €/l</span></div>`;
 
   let alerts = "";
@@ -740,12 +786,12 @@ function renderLiveStrip() {
 
   let news = "";
   if (NEWS && NEWS.text) {
-    news = `<div class="news-line">📰 ${escapeHtml(NEWS.text)}</div>`;
+    news = `<div class="news-line">📰 ${escapeHtml(t(NEWS.text))}</div>`;
   }
 
   const note =
     `<div class="live-note"><span class="live-dot" aria-hidden="true"></span>` +
-    `<span class="mono-note">na żywo · odświeżane codziennie</span></div>`;
+    `<span class="mono-note">${t("na żywo · odświeżane codziennie")}</span></div>`;
 
   return `<div class="live-card panel"><div class="live-stats">${stats}</div>${alerts}${news}${note}</div>`;
 }
@@ -756,9 +802,9 @@ function renderHome() {
 
   const hero =
     `<section class="hero">` +
-    `<span class="hero__badge">🇪🇸 Andaluzja · wrzesień 2026</span>` +
+    `<span class="hero__badge">🇪🇸 ${t("Andaluzja · wrzesień 2026")}</span>` +
     `<h1>Hola <span class="accent">Guide</span></h1>` +
-    `<p class="hero__sub">Malaga → Tolox → Estepona · 9 dni w Andaluzji</p>` +
+    `<p class="hero__sub">${t("Malaga → Tolox → Estepona · 9 dni w Andaluzji")}</p>` +
     `</section>`;
 
   const countdown = renderCountdown();
@@ -773,7 +819,7 @@ function renderHome() {
       .map(
         (c) =>
           `<button class="btn btn--block" data-action="city" data-id="${escapeHtml(c.id)}">` +
-          `<span>📍 ${escapeHtml(c.name)} <span class="btn__meta">· ${escapeHtml(c.dates)}</span></span>` +
+          `<span>📍 ${escapeHtml(c.name)} <span class="btn__meta">· ${escapeHtml(t(c.dates))}</span></span>` +
           `<span class="btn__arrow">›</span>` +
           `</button>`,
       )
@@ -792,10 +838,10 @@ function renderHome() {
       .map(
         ({ city, day }) =>
           `<button class="day-card" data-action="day" data-city="${escapeHtml(city.id)}" data-num="${day.num}">` +
-          `<span class="day-card__num"><b>${day.num}</b><span>DZIEŃ</span></span>` +
+          `<span class="day-card__num"><b>${day.num}</b><span>${t("DZIEŃ")}</span></span>` +
           `<span class="day-card__body">` +
-          `<span class="day-card__title">${escapeHtml(day.title)}</span>` +
-          `<span class="day-card__sub">${escapeHtml(day.dateLabel)}${day.weekday ? " · " + escapeHtml(day.weekday) : ""}</span>` +
+          `<span class="day-card__title">${escapeHtml(t(day.title))}</span>` +
+          `<span class="day-card__sub">${escapeHtml(t(day.dateLabel))}${day.weekday ? " · " + escapeHtml(t(day.weekday)) : ""}</span>` +
           `<span class="day-card__meta-row">${chip(city.name, "chip--signal")}${weatherChip(day.date)}</span>` +
           `</span>` +
           `<span class="btn__arrow">›</span>` +
@@ -817,14 +863,14 @@ function renderDays() {
   days.forEach(({ city, day }) => {
     if (city.id !== lastCity) {
       lastCity = city.id;
-      html += `<div class="check-group__title">📍 ${escapeHtml(city.name)} · ${escapeHtml(city.dates)}</div>`;
+      html += `<div class="check-group__title">📍 ${escapeHtml(city.name)} · ${escapeHtml(t(city.dates))}</div>`;
     }
     html +=
       `<button class="day-card" data-action="day" data-city="${escapeHtml(city.id)}" data-num="${day.num}">` +
-      `<span class="day-card__num"><b>${day.num}</b><span>DZIEŃ</span></span>` +
+      `<span class="day-card__num"><b>${day.num}</b><span>${t("DZIEŃ")}</span></span>` +
       `<span class="day-card__body">` +
-      `<span class="day-card__title">${escapeHtml(day.title)}</span>` +
-      `<span class="day-card__sub">${escapeHtml(day.theme || day.dateLabel)}</span>` +
+      `<span class="day-card__title">${escapeHtml(t(day.title))}</span>` +
+      `<span class="day-card__sub">${escapeHtml(t(day.theme || day.dateLabel))}</span>` +
       `<span class="day-card__meta-row">${weatherChip(day.date)}</span>` +
       `</span>` +
       `<span class="btn__arrow">›</span>` +
@@ -842,7 +888,7 @@ function progressCard(title, items) {
   const pct = total ? Math.round((done / total) * 100) : 0;
   return (
     `<div class="progress-card panel">` +
-    `<div class="progress-card__head"><span class="progress-card__title">${escapeHtml(title)}</span>` +
+    `<div class="progress-card__head"><span class="progress-card__title">${escapeHtml(t(title))}</span>` +
     `<span class="progress-card__count">${done}/${total}</span></div>` +
     `<div class="bar" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${total}">` +
     `<div class="bar__fill" style="width:${pct}%"></div></div>` +
@@ -854,7 +900,7 @@ function checklistItem(key, label, meta, done) {
   return (
     `<button class="check-item${done ? " is-done" : ""}" data-action="toggle" data-key="${escapeHtml(key)}">` +
     `<span class="check-item__box">${done ? "✓" : ""}</span>` +
-    `<span class="check-item__label">${escapeHtml(label)}${meta ? `<div class="check-item__meta">${escapeHtml(meta)}</div>` : ""}</span>` +
+    `<span class="check-item__label">${escapeHtml(t(label))}${meta ? `<div class="check-item__meta">${escapeHtml(meta)}</div>` : ""}</span>` +
     `</button>`
   );
 }
@@ -888,7 +934,7 @@ function renderChecklists() {
   html += progressCard("Cały wyjazd", allCheck);
 
   html += `<div class="check-group panel">`;
-  html += `<div class="check-group__title">🏛️ Atrakcje (${attractionItems.filter((i) => isDone(checks, i.key)).length}/${attractionItems.length})</div>`;
+  html += `<div class="check-group__title">🏛️ ${t("Atrakcje")} (${attractionItems.filter((i) => isDone(checks, i.key)).length}/${attractionItems.length})</div>`;
   attractionItems.forEach((it) => {
     const pin = pinAnchor(slug(it.meta), it.label, "pin-btn--inline");
     html +=
@@ -900,7 +946,7 @@ function renderChecklists() {
   html += `</div>`;
 
   html += `<div class="check-group panel">`;
-  html += `<div class="check-group__title">🍽️ Restauracje (${restaurantItems.filter((i) => isDone(checks, i.key)).length}/${restaurantItems.length})</div>`;
+  html += `<div class="check-group__title">🍽️ ${t("Restauracje")} (${restaurantItems.filter((i) => isDone(checks, i.key)).length}/${restaurantItems.length})</div>`;
   restaurantItems.forEach((it) => {
     const pin = pinAnchor(slug(it.meta), it.label, "pin-btn--inline");
     html +=
@@ -912,12 +958,12 @@ function renderChecklists() {
   html += `</div>`;
 
   html += `<div class="check-group panel">`;
-  html += `<div class="check-group__title">🧳 Rzeczy do zabrania (${packItems.filter((i) => isDone(checks, i.key)).length}/${packItems.length})</div>`;
+  html += `<div class="check-group__title">🧳 ${t("Rzeczy do zabrania")} (${packItems.filter((i) => isDone(checks, i.key)).length}/${packItems.length})</div>`;
   packItems.forEach((it) => {
     html +=
       `<button class="pack-item${isDone(checks, it.key) ? " is-done" : ""}" data-action="toggle" data-key="${escapeHtml(it.key)}">` +
       `<span class="pack-item__box">${isDone(checks, it.key) ? "✓" : ""}</span>` +
-      `<span class="pack-item__label">${escapeHtml(it.label)}</span>` +
+      `<span class="pack-item__label">${escapeHtml(t(it.label))}</span>` +
       `</button>`;
   });
   html += `</div>`;
@@ -941,8 +987,8 @@ function renderPhrases() {
     html +=
       `<a class="emergency-item" href="tel:${escapeHtml(e.tel)}">` +
       `<span class="emergency-item__main">` +
-      `<span class="emergency-item__title">${escapeHtml(e.title)}</span>` +
-      (e.desc ? `<span class="emergency-item__desc">${escapeHtml(e.desc)}</span>` : "") +
+      `<span class="emergency-item__title">${escapeHtml(t(e.title))}</span>` +
+      (e.desc ? `<span class="emergency-item__desc">${escapeHtml(t(e.desc))}</span>` : "") +
       `</span>` +
       `<span class="emergency-item__value">📞 ${escapeHtml(e.value)}</span>` +
       `</a>`;
@@ -950,14 +996,14 @@ function renderPhrases() {
   html += `</div>`;
 
   PHRASES.groups.forEach((g) => {
-    html += subhead(g.title, "· " + (g.hint || ""));
+    html += subhead(g.title, "· " + t(g.hint || ""));
     html += `<div class="phrase-list panel">`;
     g.items.forEach((it) => {
       html +=
         `<div class="phrase-row">` +
-        `<span class="phrase-row__pl">${escapeHtml(it.pl)}</span>` +
+        `<span class="phrase-row__pl">${escapeHtml(t(it.pl))}</span>` +
         `<span class="phrase-row__es">${escapeHtml(it.es)}</span>` +
-        `<span class="phrase-row__say">${escapeHtml(it.say)}</span>` +
+        `<span class="phrase-row__say">${escapeHtml(t(it.say))}</span>` +
         `</div>`;
     });
     html += `</div>`;
@@ -966,7 +1012,7 @@ function renderPhrases() {
   html += subhead("🔤 Wymowa w skrócie", "");
   html += `<div class="info-table panel">`;
   (PHRASES.pronunciation || []).forEach((r) => {
-    html += `<div class="info-row"><div class="info-row__k">${escapeHtml(r.rule)}</div><div class="info-row__v">${escapeHtml(r.example)}</div></div>`;
+    html += `<div class="info-row"><div class="info-row__k">${escapeHtml(t(r.rule))}</div><div class="info-row__v">${escapeHtml(t(r.example))}</div></div>`;
   });
   html += `</div>`;
 
@@ -979,7 +1025,7 @@ function renderInfo() {
   const generalRows = Object.keys(general)
     .map(
       (k) =>
-        `<div class="info-row"><div class="info-row__k">${escapeHtml(k)}</div><div class="info-row__v">${escapeHtml(general[k])}</div></div>`,
+        `<div class="info-row"><div class="info-row__k">${escapeHtml(t(k))}</div><div class="info-row__v">${escapeHtml(t(general[k]))}</div></div>`,
     )
     .join("");
 
@@ -989,7 +1035,7 @@ function renderInfo() {
         `<div class="route-card panel">` +
         `<div class="route-card__top"><span>🚗 ${escapeHtml(r.from)} → ${escapeHtml(r.to)}</span>` +
         `<span class="chip chip--signal">${escapeHtml(r.time + (r.distance ? " · " + r.distance : ""))}</span></div>` +
-        (r.notes ? `<div class="route-card__note">${escapeHtml(r.notes)}</div>` : "") +
+        (r.notes ? `<div class="route-card__note">${escapeHtml(t(r.notes))}</div>` : "") +
         routeMapLink(r.from, r.to) +
         `</div>`,
     )
@@ -997,20 +1043,20 @@ function renderInfo() {
 
   const tipsList =
     `<div class="tip">` +
-    `<div class="tip__title">💡 Wskazówki</div>` +
+    `<div class="tip__title">💡 ${t("Wskazówki")}</div>` +
     `<ul>` +
-    (TRIP.generalTips || []).map((t) => `<li>${escapeHtml(t)}</li>`).join("") +
+    (TRIP.generalTips || []).map((tip) => `<li>${escapeHtml(t(tip))}</li>`).join("") +
     `</ul></div>`;
 
   const packingGroups = (TRIP.packing || [])
     .map(
       (g) =>
         `<div class="pack-group panel">` +
-        `<div class="pack-group__title">${escapeHtml(g.label)} (${g.items.length})</div>` +
+        `<div class="pack-group__title">${escapeHtml(t(g.label))} (${g.items.length})</div>` +
         g.items
           .map(
             (it) =>
-              `<div class="pack-item"><span class="pack-item__box"></span><span class="pack-item__label">${escapeHtml(it.label)}</span></div>`,
+              `<div class="pack-item"><span class="pack-item__box"></span><span class="pack-item__label">${escapeHtml(t(it.label))}</span></div>`,
           )
           .join("") +
         `</div>`,
@@ -1023,16 +1069,37 @@ function renderInfo() {
     `<div class="content">` +
     `<div class="info-table panel">${generalRows}</div>` +
     renderCountdown() +
-    `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Na żywo</h2></div>` +
+    `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">${t("Na żywo")}</h2></div>` +
     renderLiveStrip() +
-    `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Trasy samochodowe</h2></div>` +
+    `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">${t("Trasy samochodowe")}</h2></div>` +
     routeCards +
-    `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Rzeczy do zabrania</h2></div>` +
+    `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">${t("Rzeczy do zabrania")}</h2></div>` +
     packingGroups +
     tipsList +
+    renderLanguage() +
     renderAppVersion() +
     renderStudio() +
     `</div><div class="safe-bottom"></div></div>`
+  );
+}
+
+function renderLanguage() {
+  const choice = readLangChoice();
+  const options = [
+    ["system", t("Jak w telefonie")],
+    ["pl", "Polski"],
+    ["en", "English"],
+  ];
+  return (
+    `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">${t("Język")}</h2></div>` +
+    `<div class="facts-toolbar" role="group" aria-label="${t("Język")}">` +
+    options
+      .map(
+        ([value, label]) =>
+          `<button class="fact-chip${choice === value ? " is-active" : ""}" aria-pressed="${choice === value}" data-action="lang" data-lang="${value}">${label}</button>`,
+      )
+      .join("") +
+    `</div>`
   );
 }
 
@@ -1040,9 +1107,9 @@ function renderInfo() {
 function renderAppVersion() {
   if (!appVersion) return "";
   return (
-    `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Aplikacja</h2></div>` +
+    `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">${t("Aplikacja")}</h2></div>` +
     `<button class="btn btn--block" data-action="updates">` +
-    `<span>Aktualizacje i historia zmian<br><span class="btn__meta">Masz wersję ${escapeHtml(appVersion)}</span></span>` +
+    `<span>${t("Aktualizacje i historia zmian")}<br><span class="btn__meta">${t("Masz wersję {version}", { version: escapeHtml(appVersion) })}</span></span>` +
     `<span class="btn__arrow">›</span>` +
     `</button>`
   );
@@ -1069,11 +1136,11 @@ function renderFacts() {
 
   const chipsHtml =
     `<div class="facts-toolbar">` +
-    `<button class="fact-chip${active === "all" ? " is-active" : ""}" data-action="facts-cat" data-cat="all">Wszystkie</button>` +
+    `<button class="fact-chip${active === "all" ? " is-active" : ""}" data-action="facts-cat" data-cat="all">${t("Wszystkie")}</button>` +
     cats
       .map(
         (c) =>
-          `<button class="fact-chip${active === c.id ? " is-active" : ""}" data-action="facts-cat" data-cat="${escapeHtml(c.id)}">${c.icon} ${escapeHtml(c.label)}</button>`,
+          `<button class="fact-chip${active === c.id ? " is-active" : ""}" data-action="facts-cat" data-cat="${escapeHtml(c.id)}">${c.icon} ${escapeHtml(t(c.label))}</button>`,
       )
       .join("") +
     `</div>`;
@@ -1086,11 +1153,12 @@ function renderFacts() {
   const listHtml = filtered
     .map((f) => {
       const cat = catById[f.category];
+      const { title, text } = (lang === "en" && EN.facts[f.id]) || f;
       return (
         `<div class="fact-card panel">` +
-        `<div class="fact-card__head">${cat ? cat.icon + " " : ""}<span class="fact-card__cat">${escapeHtml(cat ? cat.label : f.category)}</span></div>` +
-        `<div class="fact-card__title">${escapeHtml(f.title)}</div>` +
-        `<div class="fact-card__text">${escapeHtml(f.text)}</div>` +
+        `<div class="fact-card__head">${cat ? cat.icon + " " : ""}<span class="fact-card__cat">${escapeHtml(cat ? t(cat.label) : f.category)}</span></div>` +
+        `<div class="fact-card__title">${escapeHtml(title)}</div>` +
+        `<div class="fact-card__text">${escapeHtml(text)}</div>` +
         `</div>`
       );
     })
@@ -1101,7 +1169,10 @@ function renderFacts() {
     sectionHead(
       "Dowiedz się więcej",
       "Ciekawostki o Hiszpanii",
-      facts.length + " faktów · " + cats.length + " kategorii — wybierz kategorię",
+      t("{facts} faktów · {cats} kategorii — wybierz kategorię", {
+        facts: facts.length,
+        cats: cats.length,
+      }),
     ) +
     `<div class="content">` +
     chipsHtml +
@@ -1115,10 +1186,10 @@ function renderCity(city) {
     .map(
       (d) =>
         `<button class="day-card" data-action="day" data-city="${escapeHtml(city.id)}" data-num="${d.num}">` +
-        `<span class="day-card__num"><b>${d.num}</b><span>DZIEŃ</span></span>` +
+        `<span class="day-card__num"><b>${d.num}</b><span>${t("DZIEŃ")}</span></span>` +
         `<span class="day-card__body">` +
-        `<span class="day-card__title">${escapeHtml(d.title)}</span>` +
-        `<span class="day-card__sub">${escapeHtml(d.theme || d.dateLabel)}</span>` +
+        `<span class="day-card__title">${escapeHtml(t(d.title))}</span>` +
+        `<span class="day-card__sub">${escapeHtml(t(d.theme || d.dateLabel))}</span>` +
         `<span class="day-card__meta-row">${weatherChip(d.date)}</span>` +
         `</span>` +
         `<span class="btn__arrow">›</span>` +
@@ -1130,18 +1201,18 @@ function renderCity(city) {
     const p = PLACES[city.id];
     if (!p) return "";
     const href = mapsUrl(p.label, p.lat, p.lng);
-    return `<a class="map-link" href="${escapeHtml(href)}" target="_blank" rel="noopener">📍 Zobacz na mapie</a>`;
+    return `<a class="map-link" href="${escapeHtml(href)}" target="_blank" rel="noopener">📍 ${t("Zobacz na mapie")}</a>`;
   })();
 
   return (
     `<div>` +
-    `<div class="detail__header"><button class="back-btn" data-action="back">‹ Wróć</button></div>` +
+    `<div class="detail__header"><button class="back-btn" data-action="back">‹ ${t("Wróć")}</button></div>` +
     `<h1 class="detail__title">📍 ${escapeHtml(city.name)}</h1>` +
-    `<div class="detail__meta">${chip(city.dates, "chip--signal")}${chip(city.tagline, "")}${city.accommodation ? chip("🏨 " + city.accommodation, "chip--terra") : ""}</div>` +
+    `<div class="detail__meta">${chip(city.dates, "chip--signal")}${chip(city.tagline, "")}${city.accommodation ? chip("🏨 " + t(city.accommodation), "chip--terra") : ""}</div>` +
     (cityMap ? `<div class="detail__body" style="padding-bottom:0">${cityMap}</div>` : "") +
     `<div class="detail__body">` +
     `<div class="day-list panel">` +
-    `<div class="check-group__title">Dni w tym mieście</div>` +
+    `<div class="check-group__title">${t("Dni w tym mieście")}</div>` +
     dayButtons +
     `</div>` +
     `</div><div class="safe-bottom"></div></div>`
@@ -1155,7 +1226,7 @@ function restaurantRow(r, done, cityId) {
     `<button class="check-item${done ? " is-done" : ""}" data-action="toggle" data-key="${escapeHtml(r.key)}">` +
     `<span class="check-item__box">${done ? "✓" : ""}</span>` +
     `<span class="check-item__label">${escapeHtml(r.name)}` +
-    `<div class="check-item__meta">${escapeHtml([r.type, r.price, r.reservation].filter(Boolean).join(" · "))}</div></span>` +
+    `<div class="check-item__meta">${escapeHtml([t(r.type), r.price, t(r.reservation)].filter(Boolean).join(" · "))}</div></span>` +
     `</button>` +
     pin +
     `</div>`
@@ -1169,13 +1240,13 @@ function attractionCard(a, done, cityId) {
     `<div class="attraction-card panel">` +
     `<div class="attraction-card__head">` +
     `<button class="attraction-card__title" data-action="toggle" data-key="${escapeHtml(toggleKey)}">` +
-    `<span>${done ? "✅" : "⬜"}</span><span>${escapeHtml(a.name)}</span>` +
+    `<span>${done ? "✅" : "⬜"}</span><span>${escapeHtml(t(a.name))}</span>` +
     `</button>` +
     pin +
     `</div>` +
-    (a.desc ? `<div class="attraction-card__desc">${escapeHtml(a.desc)}</div>` : "") +
+    (a.desc ? `<div class="attraction-card__desc">${escapeHtml(t(a.desc))}</div>` : "") +
     (a.extras && a.extras.length
-      ? `<div class="attraction-card__extra">${a.extras.map(escapeHtml).join("<br>")}</div>`
+      ? `<div class="attraction-card__extra">${a.extras.map((x) => escapeHtml(t(x))).join("<br>")}</div>`
       : "") +
     `</div>`
   );
@@ -1204,7 +1275,7 @@ function renderDay(city, day) {
 
   const tipsBlock =
     day.tips && day.tips.length
-      ? `<div class="tip"><div class="tip__title">💡 Wskazówki</div><ul>${day.tips.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>`
+      ? `<div class="tip"><div class="tip__title">💡 ${t("Wskazówki")}</div><ul>${day.tips.map((tip) => `<li>${escapeHtml(t(tip))}</li>`).join("")}</ul></div>`
       : "";
 
   const driveBlock = day.drive
@@ -1217,7 +1288,7 @@ function renderDay(city, day) {
   return (
     `<div>` +
     `<div class="detail__header">` +
-    `<button class="back-btn" data-action="back">‹ Wróć</button>` +
+    `<button class="back-btn" data-action="back">‹ ${t("Wróć")}</button>` +
     `<div style="flex:1"></div>` +
     (prev
       ? `<button class="back-btn" data-action="goto-day" data-num="${day.num - 1}">‹</button>`
@@ -1226,7 +1297,7 @@ function renderDay(city, day) {
       ? `<button class="back-btn" data-action="goto-day" data-num="${day.num + 1}">›</button>`
       : "") +
     `</div>` +
-    `<div class="detail__title">Dzień ${day.num} — ${escapeHtml(day.title)}</div>` +
+    `<div class="detail__title">${t("Dzień")} ${day.num} — ${escapeHtml(t(day.title))}</div>` +
     `<div class="detail__meta">` +
     chip(city.name, "chip--signal") +
     chip(day.dateLabel, "") +
@@ -1234,19 +1305,19 @@ function renderDay(city, day) {
     (weatherChip(day.date) ? weatherChip(day.date) : "") +
     `</div>` +
     (day.theme
-      ? `<div class="detail__body" style="padding-bottom:0"><div class="tip"><div class="tip__title">Temat dnia</div><p>${escapeHtml(day.theme)}</p></div></div>`
+      ? `<div class="detail__body" style="padding-bottom:0"><div class="tip"><div class="tip__title">${t("Temat dnia")}</div><p>${escapeHtml(t(day.theme))}</p></div></div>`
       : "") +
     `<div class="detail__body">` +
     weatherBlock(day.date) +
     driveBlock +
     (day.items.length
-      ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Plan dnia</h2></div><div class="info-table panel">${itemList}</div>`
+      ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">${t("Plan dnia")}</h2></div><div class="info-table panel">${itemList}</div>`
       : "") +
     (day.attractions.length
-      ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Atrakcje</h2></div>${attractionCards}`
+      ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">${t("Atrakcje")}</h2></div>${attractionCards}`
       : "") +
     (day.restaurants.length
-      ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Restauracje</h2></div><div class="info-table panel">${restaurantRows}</div>`
+      ? `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">${t("Restauracje")}</h2></div><div class="info-table panel">${restaurantRows}</div>`
       : "") +
     tipsBlock +
     `</div><div class="safe-bottom"></div></div>`
@@ -1289,9 +1360,9 @@ function render(keepScroll) {
 
 function updateTabbar() {
   const tabs = $tabbar.querySelectorAll(".tab");
-  tabs.forEach((t) => {
-    const active = !state.view && t.dataset.tab === state.tab;
-    t.classList.toggle("is-active", !!active);
+  tabs.forEach((tab) => {
+    const active = !state.view && tab.dataset.tab === state.tab;
+    tab.classList.toggle("is-active", !!active);
   });
 }
 
@@ -1348,6 +1419,14 @@ function handleClick(e) {
     render();
     return;
   }
+  if (action === "lang") {
+    if (el.dataset.lang === "system") localStorage.removeItem(LS.lang);
+    else localStorage.setItem(LS.lang, el.dataset.lang);
+    applyLang();
+    render(true);
+    if (loadNews()) refreshNews().then(() => render(true));
+    return;
+  }
   if (action === "updates") {
     nativeUpdates.open();
     return;
@@ -1385,7 +1464,19 @@ function loadLive() {
   ]).then(() => render(true));
 }
 
+/** Język strony, napisów z index.html i okien aktualizacji (natywnych). */
+function applyLang() {
+  lang = currentLang();
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+  document
+    .querySelectorAll("[data-t-label]")
+    .forEach((el) => el.setAttribute("aria-label", t(el.dataset.tLabel)));
+  nativeUpdates?.setLanguage({ choice: readLangChoice() });
+}
+
 function init() {
+  applyLang();
   applyZoom();
   render();
   const splash = document.getElementById("splash");

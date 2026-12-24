@@ -16,6 +16,16 @@ public class AppUpdatePlugin extends Plugin {
         call.resolve(new JSObject().put("version", AppUpdater.installedVersion(getContext())));
     }
 
+    /** choice: system, pl albo en. */
+    @PluginMethod
+    public void setLanguage(PluginCall call) {
+        String choice = call.getString("choice", "system");
+        getActivity().runOnUiThread(() -> {
+            ((MainActivity) getActivity()).setLanguage(choice);
+            call.resolve();
+        });
+    }
+
     @PluginMethod
     public void open(PluginCall call) {
         getActivity().runOnUiThread(() -> {
