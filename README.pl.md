@@ -64,6 +64,9 @@ zmieniło się od Twojej, i instaluje aktualizację, gdy dotkniesz **Zaktualizuj
 plik, który pochodzi z tego repozytorium, zgadza się z sumą SHA-256 podaną przez GitHuba i ma ten sam podpis co zainstalowana aplikacja.
 Odhaczone listy zostają.
 
+Raz na dobę sprawdza też w tle, także gdy nikt jej nie otwiera, i wysyła jedno powiadomienie na wersję: z listą zmian i przyciskiem
+**Zaktualizuj**. Powiadomienia wyłączysz polem w oknie aktualizacji.
+
 Przycisk na dole zakładki **Info** pokazuje Twoją wersję, sprawdza na żądanie, czy jest nowa, i otwiera historię zmian. Wersje do 1.5.0 nie
 umieją się aktualizować, więc 1.6.0 trzeba raz zainstalować ręcznie.
 
@@ -137,7 +140,7 @@ Po otwarciu aplikacja pyta o dane te usługi, większość raz dziennie:
 | Wikimedia, `api.wikimedia.org` | wydarzenie z historii z tego samego dnia roku |
 | MyMemory, `api.mymemory.translated.net` | polskie albo angielskie tłumaczenie tego wydarzenia |
 | Google Fonts, `fonts.googleapis.com` i `fonts.gstatic.com` | czcionka Inter |
-| GitHub, `api.github.com` | nowe wersje, najwyżej co 6 godzin; pobiera je dopiero za Twoją zgodą |
+| GitHub, `api.github.com` | nowe wersje, najwyżej co 6 godzin po otwarciu i raz na dobę w tle; pobiera je dopiero za Twoją zgodą |
 
 Każda z nich widzi Twój adres IP, jak każda strona internetowa, ale nie dostaje żadnych danych o Tobie ani o listach. Mapy Google otwierają
 się dopiero, gdy dotkniesz pinezki albo trasy. Przed pierwszą aktualizacją Android prosi o zgodę na instalowanie aplikacji z Hola Guide.

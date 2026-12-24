@@ -63,6 +63,9 @@ has changed since yours and installs the update after you tap **Zaktualizuj** (U
 The app accepts only a file that comes from this repository, matches the SHA-256 checksum given by GitHub and has the same signature as the
 installed app. Your checklists stay.
 
+About once a day it also checks in the background, even if you never open it, and sends one notification per version, with the list of
+changes and an **Update** button. A checkbox in the updates window turns the notifications off.
+
 The button at the bottom of the **Info** tab shows your version, checks for a new one on demand and opens the history of changes. Versions
 up to 1.5.0 cannot update themselves, so install 1.6.0 by hand once.
 
@@ -136,7 +139,7 @@ When you open the app, it asks these services for data, most of them once a day:
 | Wikimedia, `api.wikimedia.org` | an event from this day in history |
 | MyMemory, `api.mymemory.translated.net` | the English or Polish translation of that event |
 | Google Fonts, `fonts.googleapis.com` and `fonts.gstatic.com` | the Inter typeface |
-| GitHub, `api.github.com` | new versions, at most every 6 hours; one is downloaded only after you agree |
+| GitHub, `api.github.com` | new versions, at most every 6 hours when you open the app and about once a day in the background; one is downloaded only after you agree |
 
 Each of them sees your IP address, as any website does, but gets nothing about you or your checklists. Google Maps opens only when you tap a
 pin or a route. Before the first update Android asks you to allow Hola Guide to install apps. If you use Android's own backup, the system
