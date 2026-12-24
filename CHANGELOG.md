@@ -6,6 +6,7 @@ Zmiany w aplikacji Hola Guide na Androida. Najnowsza wersja jest na górze.
 
 - **Aktualizacje z wnętrza aplikacji.** Hola Guide sama sprawdza, czy jest nowa wersja (przy otwarciu, najwyżej co 6 godzin), wypisuje wszystkie zmiany od Twojej wersji i instaluje ją jednym przyciskiem. Zaznaczone listy zostają.
 - **„Co nowego” po aktualizacji.** Ta sama lista jest zawsze dostępna w zakładce Info.
+- **Nowy ekran startowy:** hiszpański wachlarz, który się rozkłada. Na dole jest znak NullPointer Studio.
 - Biblioteki zaktualizowane do wersji bez znanych luk.
 
 ## [1.5.0] - 2026-08-25
