@@ -107,7 +107,8 @@ test("w app.js i index.html nie ma polskiego tekstu bez tłumaczenia", () => {
   const templates = code.replace(/\bt\(\s*"[^"\n]*"/g, "t(").replace(/"[^"\n]*"/g, '""');
   assert.deepEqual(templates.match(/[^\s<>]*[ąćęłńśźż][^<>\n]*/gi) ?? [], []);
   const plain = html
-    .replace(/<(\w+)[^>]*data-t="[^"]*"[^>]*>[^<]*<\/\1>/g, "")
+    .split(/<\w+[^>]*data-t="[^"]*"[^>]*>[^<]*<\/\w+>/)
+    .join("")
     .replace(/"[^"]*"/g, "");
   assert.doesNotMatch(plain, /[ąćęłńśźż]/i);
 });
