@@ -1,5 +1,15 @@
 apply plugin: 'com.android.application'
 
+// Release signing: reads the key and its passwords from android/keystore.properties, which is
+// git-ignored on purpose. Never commit them, this repository is public. Without the file
+// (a fresh checkout, CI) release builds are unsigned instead of failing.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+def hasSigningConfig = keystorePropertiesFile.exists()
+if (hasSigningConfig) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
 android {
     namespace "pl.hiszpania.przewodnik"
     compileSdk rootProject.ext.compileSdkVersion
@@ -17,17 +27,21 @@ android {
         }
     }
     signingConfigs {
-        release {
-            storeFile file('../release.keystore')
-            storePassword 'hiszpania2025'
-            keyAlias 'hiszpania'
-            keyPassword 'hiszpania2025'
+        if (hasSigningConfig) {
+            release {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
         }
     }
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
+            if (hasSigningConfig) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
