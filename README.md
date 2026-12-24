@@ -18,6 +18,7 @@ The original brief asked for mockups in TypeScript in a minimal "Fancy Tech" sty
 - Information about Spain: quick facts, culture and traditions
 - Places: accommodation, food, views, beaches, culture
 - Android app (Capacitor, offline webview) with a font size switch (A- / A+) in the top bar; checklist ticks are stored locally on the device
+- Updates from inside the app: it finds a new release by itself, lists every change since your version and installs it with one tap (see [`CHANGELOG.md`](CHANGELOG.md), in Polish)
 
 ## Tech stack
 
@@ -28,7 +29,7 @@ The original brief asked for mockups in TypeScript in a minimal "Fancy Tech" sty
 
 ## Getting started
 
-Android: download the APK from the [latest release](https://github.com/pi0trdotsys/Hola-Guide/releases/latest) (`Hola-Guide.apk`).
+Android: download the APK from the [latest release](https://github.com/pi0trdotsys/Hola-Guide/releases/latest).
 
 Run the web version locally (Node.js and npm required, [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)):
 
