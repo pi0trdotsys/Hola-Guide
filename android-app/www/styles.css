@@ -1093,6 +1093,17 @@ button {
 
 .safe-bottom { height: 1rem; }
 
+/* ---------- znak studia (koniec zakładki Info) ---------- */
+.studio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 1.6rem 0 0.8rem;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
 /* ---------- countdown (odliczanie do wyjazdu / do końca urlopu) ---------- */
 .countdown {
   margin: 0 0 0.9rem;

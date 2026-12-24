@@ -1078,6 +1078,7 @@ function renderInfo() {
     tipsList +
     renderLanguage() +
     renderAppVersion() +
+    renderStudio() +
     `</div><div class="safe-bottom"></div></div>`
   );
 }
@@ -1111,6 +1112,20 @@ function renderAppVersion() {
     `<span>${t("Aktualizacje i historia zmian")}<br><span class="btn__meta">${t("Masz wersję {version}", { version: escapeHtml(appVersion) })}</span></span>` +
     `<span class="btn__arrow">›</span>` +
     `</button>`
+  );
+}
+
+/** Znak studia na końcu zakładki Info; kolor bierze z otaczającego tekstu. */
+function renderStudio() {
+  return (
+    `<div class="studio">` +
+    `<svg viewBox="136 122 240 180" width="32" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+    `<path stroke-width="14" d="M190 130q-22 0-22 22v38q0 22-22 22 22 0 22 22v38q0 22 22 22M322 130q22 0 22 22v38q0 22 22 22-22 0-22 22v38q0 22-22 22"/>` +
+    `<path stroke-width="13" d="M204 275V155l104 120V155"/>` +
+    `<circle cx="308" cy="285" r="10" fill="currentColor" stroke="none"/>` +
+    `</svg>` +
+    `<span>NullPointer Studio</span>` +
+    `</div>`
   );
 }
 
