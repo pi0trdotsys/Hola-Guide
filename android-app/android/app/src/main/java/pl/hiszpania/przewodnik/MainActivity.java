@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // Wtyczki lokalne trzeba zarejestrować przed super.onCreate().
         registerPlugin(AppUpdatePlugin.class);
+        AppSplash.show(this);
         super.onCreate(savedInstanceState);
         updates = new UpdateDialogs(this, new UpdateTexts(true));
         hideSystemBars();

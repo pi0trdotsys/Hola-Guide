@@ -2,6 +2,7 @@
   "appId": "pl.hiszpania.przewodnik",
   "appName": "Hola Guide",
   "webDir": "www",
+  "backgroundColor": "#0e141b",
   "android": {
     "allowMixedContent": false
   }

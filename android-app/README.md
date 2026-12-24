@@ -12,7 +12,7 @@ Aplikacja jest samodzielnym projektem Capacitor (webview offline). Jedyną bazą
 | `www/index.html`, `www/styles.css`, `www/app.js` | interfejs aplikacji |
 | `gen-data.mjs` | generuje `www/data.js` z `trip.md` |
 | `gen-facts.mjs` | generuje `www/facts.js` z `spain-ciekawostki.md` |
-| `gen-icons.py`, `gen-splash.py` | generują ikony i splash (wachlarz w barwach Hiszpanii) |
+| `gen-icons.py` | generuje ikony (wachlarz w barwach Hiszpanii) |
 | `android/` | natywny projekt Android (Capacitor) |
 
 Interfejs ma przewiększoną czcionkę oraz przyciski **A− / A+** (górna belka) do zmiany rozmiaru.
@@ -26,7 +26,6 @@ npm install                       # tylko za pierwszym razem
 node gen-data.mjs                 # wygeneruj dane z trip.md
 node gen-facts.mjs                # wygeneruj ciekawostki
 python3 gen-icons.py              # ikony
-python3 gen-splash.py             # splash
 npx cap sync android             # skopiuj www do projektu Android
 cd android
 ./gradlew assembleRelease        # zbuduj podpisaną wersję release
