@@ -11,6 +11,15 @@ Zmiany w aplikacji Hola Guide na Androida. Najnowsza wersja jest na górze.
 - **Nowy ekran startowy:** hiszpański wachlarz, który się rozkłada. Na dole jest znak NullPointer Studio.
 - Biblioteki zaktualizowane do wersji bez znanych luk.
 
+### English
+
+- **English.** The whole guide is in English too: the plan, checklists, phrases with pronunciation, facts and the update window. Nothing changes on a phone set to Polish; on any other the app is in English. You can switch the language in the Info tab. Your ticked lists stay.
+- **Updates from inside the app.** Hola Guide checks for a new version by itself (when you open it, at most every 6 hours), lists all the changes since your version and installs it with one button. Your ticked lists stay.
+- **A notification about a new version.** Once a day the app checks in the background for a new version and sends a notification with the list of changes and an “Update” button. You can turn it off in the update window.
+- **“What's new” after an update.** The same list is always available in the Info tab.
+- **New start screen:** a Spanish fan that opens. The NullPointer Studio mark is at the bottom.
+- Libraries updated to versions without known vulnerabilities.
+
 ## [1.5.0] - 2026-08-25
 
 - Nowa nazwa aplikacji: **Hola Guide**.
