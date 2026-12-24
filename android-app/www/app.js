@@ -34,6 +34,10 @@ let state = {
   factsCat: "all",
 };
 
+// Aktualizacje z wnętrza aplikacji: wtyczka z AppUpdatePlugin.java. W zwykłej przeglądarce jej nie ma.
+const nativeUpdates = window.Capacitor?.Plugins?.AppUpdate;
+let appVersion = "";
+
 // ---------- pinezki Google Maps (polecane miejsca) ----------
 const _P = (lat, lng, label) => ({ lat, lng, label });
 const PLACES = {
@@ -1026,7 +1030,20 @@ function renderInfo() {
     `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Rzeczy do zabrania</h2></div>` +
     packingGroups +
     tipsList +
+    renderAppVersion() +
     `</div><div class="safe-bottom"></div></div>`
+  );
+}
+
+/** Wersja aplikacji i aktualizacje. Okna rysuje natywna część (UpdateDialogs.java); w przeglądarce ich nie ma. */
+function renderAppVersion() {
+  if (!appVersion) return "";
+  return (
+    `<div class="section__head" style="padding-left:0"><h2 class="section__title" style="font-size:var(--fs-xl)">Aplikacja</h2></div>` +
+    `<button class="btn btn--block" data-action="updates">` +
+    `<span>Aktualizacje i historia zmian<br><span class="btn__meta">Masz wersję ${escapeHtml(appVersion)}</span></span>` +
+    `<span class="btn__arrow">›</span>` +
+    `</button>`
   );
 }
 
@@ -1316,6 +1333,10 @@ function handleClick(e) {
     render();
     return;
   }
+  if (action === "updates") {
+    nativeUpdates.open();
+    return;
+  }
 }
 
 // ---------- start ----------
@@ -1354,6 +1375,13 @@ function init() {
   render();
   const splash = document.getElementById("splash");
   if (splash) splash.remove();
+
+  if (nativeUpdates) {
+    nativeUpdates.version().then((info) => {
+      appVersion = info.version;
+      render(true);
+    });
+  }
 
   loadLive();
 

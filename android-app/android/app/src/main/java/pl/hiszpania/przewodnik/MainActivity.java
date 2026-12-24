@@ -3,12 +3,30 @@ package pl.hiszpania.przewodnik;
 import android.os.Bundle;
 import android.view.View;
 import com.getcapacitor.BridgeActivity;
+import pl.hiszpania.przewodnik.update.UpdateDialogs;
+import pl.hiszpania.przewodnik.update.UpdateTexts;
 
 public class MainActivity extends BridgeActivity {
+    private UpdateDialogs updates;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Wtyczki lokalne trzeba zarejestrować przed super.onCreate().
+        registerPlugin(AppUpdatePlugin.class);
         super.onCreate(savedInstanceState);
+        updates = new UpdateDialogs(this, new UpdateTexts(true));
         hideSystemBars();
+    }
+
+    @Override
+    public void onDestroy() {
+        updates.detach();
+        super.onDestroy();
+    }
+
+    /** Przycisk „Aktualizacje” w zakładce Info. */
+    void openUpdates() {
+        updates.open();
     }
 
     @Override

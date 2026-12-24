@@ -18,6 +18,7 @@ Dokumentacja implementacyjna: [`DOCS/SPEC.md`](DOCS/SPEC.md).
 - Informacje o Hiszpanii: ciekawostki, kultura i tradycje
 - Miejsca: noclegi, jedzenie, widoki, plaże, kultura
 - Aplikacja Android (Capacitor, webview offline) z przyciskami zmiany rozmiaru czcionki (A- / A+) na górnej belce; zaznaczenia checklist zapisują się lokalnie na urządzeniu
+- Aktualizacje z wnętrza aplikacji: sama znajduje nowe wydanie, wypisuje wszystkie zmiany od Twojej wersji i instaluje ją jednym przyciskiem (lista zmian: [`CHANGELOG.md`](CHANGELOG.md))
 
 ## Technologie
 

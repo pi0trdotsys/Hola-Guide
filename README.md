@@ -18,6 +18,7 @@ The original brief asked for mockups in TypeScript in a minimal "Fancy Tech" sty
 - Information about Spain: quick facts, culture and traditions
 - Places: accommodation, food, views, beaches, culture
 - Android app (Capacitor, offline webview) with a font size switch (A- / A+) in the top bar; checklist ticks are stored locally on the device
+- Updates from inside the app: it finds a new release by itself, lists every change since your version and installs it with one tap (see [`CHANGELOG.md`](CHANGELOG.md), in Polish)
 
 ## Tech stack
 
