@@ -375,7 +375,7 @@ public final class AppUpdater {
         connection.setReadTimeout(30_000);
         connection.setRequestProperty("User-Agent", REPO.substring(REPO.indexOf('/') + 1) + "-update-check");
         int code = connection.getResponseCode();
-        if (code == 200) return new Source(connection.getInputStream(), connection.getContentLengthLong(), connection);
+        if (code == 200) return new Source(connection.getInputStream(), Build.VERSION.SDK_INT >= 24 ? connection.getContentLengthLong() : connection.getContentLength(), connection);
         connection.disconnect();
         throw new Refused(code == 403 || code == 429 ? Problem.LIMIT : Problem.SERVER);
     }
