@@ -21,7 +21,7 @@ import java.util.List;
  */
 public final class UpdateDialogs implements AppUpdater.Listener {
     private final Activity activity;
-    private final UpdateTexts texts;
+    private UpdateTexts texts;
     private AlertDialog dialog;
     private boolean news;
     private TextView changes;
@@ -32,6 +32,11 @@ public final class UpdateDialogs implements AppUpdater.Listener {
         this.texts = texts;
         AppUpdater.start(activity.getApplication());
         AppUpdater.listen(this);
+    }
+
+    /** Words for the next window. The language is chosen on the page, which cannot be reached while a window is open. */
+    public void setTexts(UpdateTexts texts) {
+        this.texts = texts;
     }
 
     public void detach() {

@@ -1,5 +1,6 @@
 package pl.hiszpania.przewodnik;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import com.getcapacitor.BridgeActivity;
@@ -7,6 +8,8 @@ import pl.hiszpania.przewodnik.update.UpdateDialogs;
 import pl.hiszpania.przewodnik.update.UpdateTexts;
 
 public class MainActivity extends BridgeActivity {
+    private static final String LANGUAGE = "language";
+
     private UpdateDialogs updates;
 
     @Override
@@ -14,7 +17,7 @@ public class MainActivity extends BridgeActivity {
         // Wtyczki lokalne trzeba zarejestrować przed super.onCreate().
         registerPlugin(AppUpdatePlugin.class);
         super.onCreate(savedInstanceState);
-        updates = new UpdateDialogs(this, new UpdateTexts(true));
+        updates = new UpdateDialogs(this, texts());
         hideSystemBars();
     }
 
@@ -22,6 +25,23 @@ public class MainActivity extends BridgeActivity {
     public void onDestroy() {
         updates.detach();
         super.onDestroy();
+    }
+
+    /** Język okien aktualizacji: wybrany w zakładce Info, a domyślnie taki jak w telefonie. */
+    private UpdateTexts texts() {
+        String choice = settings().getString(LANGUAGE, "system");
+        return "system".equals(choice) ? UpdateTexts.auto() : new UpdateTexts("pl".equals(choice));
+    }
+
+    private SharedPreferences settings() {
+        return getSharedPreferences("settings", MODE_PRIVATE);
+    }
+
+    /** Strona zgłasza wybór przy starcie i po zmianie. */
+    void setLanguage(String choice) {
+        if (choice.equals(settings().getString(LANGUAGE, "system"))) return;
+        settings().edit().putString(LANGUAGE, choice).apply();
+        updates.setTexts(texts());
     }
 
     /** Przycisk „Aktualizacje” w zakładce Info. */
