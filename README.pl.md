@@ -21,13 +21,13 @@ Ten przewodnik powstał na jeden konkretny wyjazd: Malaga, potem Tolox w górach
 2026. Hola Guide to aplikacja na Androida z kartą na każdy dzień. Plan, restauracje, lista rzeczy do zabrania i „poproszę rachunek” po
 hiszpańsku są w jednym miejscu, a wszystko oprócz danych na żywo działa bez internetu.
 
-Aplikacja jest po polsku. W repozytorium jest też pierwszy projekt przewodnika, [makieta strony](#makieta-strony).
+Aplikacja jest po polsku i po angielsku. W repozytorium jest też pierwszy projekt przewodnika, [makieta strony](#makieta-strony).
 
 ## Zrzuty ekranu
 
 | Start | Jeden dzień | Listy | Rozmówki | Ciekawostki |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/home.png" width="160" alt="Ekran Start: zostało sześć dni, 27 stopni w Maladze, kurs EUR/PLN, cena benzyny i miasta podróży"> | <img src="docs/screenshots/day.png" width="160" alt="Dzień 2 w Maladze: temat dnia, słoneczna prognoza od 20 do 29 stopni i atrakcje z cenami oraz pinezkami mapy"> | <img src="docs/screenshots/checklists.png" width="160" alt="Listy: zrobione 27 z 40 rzeczy, a niżej atrakcje do odhaczenia z pinezkami mapy"> | <img src="docs/screenshots/phrases.png" width="160" alt="Rozmówki: podstawowe zwroty po polsku i po hiszpańsku z wymową"> | <img src="docs/screenshots/facts.png" width="160" alt="136 ciekawostek o Hiszpanii w 13 kategoriach, z przyciskami wyboru kategorii"> |
+| <img src="docs/screenshots/pl/home.png" width="160" alt="Ekran Start: zostało sześć dni, 27 stopni w Maladze, kurs EUR/PLN, cena benzyny i miasta podróży"> | <img src="docs/screenshots/pl/day.png" width="160" alt="Dzień 2 w Maladze: temat dnia, słoneczna prognoza od 20 do 29 stopni i atrakcje z cenami oraz pinezkami mapy"> | <img src="docs/screenshots/pl/checklists.png" width="160" alt="Listy: zrobione 27 z 40 rzeczy, a niżej atrakcje do odhaczenia z pinezkami mapy"> | <img src="docs/screenshots/pl/phrases.png" width="160" alt="Rozmówki: podstawowe zwroty po polsku i po hiszpańsku z wymową"> | <img src="docs/screenshots/pl/facts.png" width="160" alt="136 ciekawostek o Hiszpanii w 13 kategoriach, z przyciskami wyboru kategorii"> |
 
 Pogoda i ceny na zrzutach to dane przykładowe.
 
@@ -39,11 +39,13 @@ Pogoda i ceny na zrzutach to dane przykładowe.
   roku, odświeżane raz dziennie.
 - **Prognoza z ostrzeżeniami**: do 16 dni naprzód, z ostrzeżeniem przed deszczem, burzą i upałem.
 - **Listy do odhaczania**: atrakcje, restauracje i rzeczy do zabrania, z postępem całego wyjazdu.
-- **Rozmówki**: 28 zwrotów do restauracji, na drogę, do hotelu i do sklepu, z wymową zapisaną po polsku, oraz numery alarmowe, które
+- **Rozmówki**: 28 zwrotów do restauracji, na drogę, do hotelu i do sklepu, z wymową zapisaną po polsku (a w angielskiej
+  wersji po angielsku), oraz numery alarmowe, które
   wybierzesz jednym dotknięciem.
 - **Ciekawostki o Hiszpanii**: 136 w 13 kategoriach, od historii i tradycji po jedzenie i sport.
 - **Mapy**: pinezki otwierają atrakcje i restauracje w Mapach Google, a każdy przejazd na wyjeździe otwiera się jako trasa.
 - **Rozmiar tekstu**: przyciski A− i A+ na górnej belce zmniejszają albo powiększają tekst.
+- **Po polsku i po angielsku**: język jest taki jak w telefonie, a zmienisz go w zakładce Info.
 - **Aktualizacje z wnętrza aplikacji**: sama znajduje nową wersję i instaluje ją za Twoją zgodą, zobacz [Aktualizacja](#aktualizacja).
 
 ## Jak zacząć
@@ -101,7 +103,8 @@ zaczynają się w katalogu `android-app/` i tam też uruchamia się skrypty.
 | Data i trasa w nagłówkach | `www/index.html`, `www/app.js` | |
 | Ikona | `gen-icons.py` | `python3 gen-icons.py` (wymaga Pillow) |
 
-Potem zbuduj aplikację od nowa. Pełny opis jest w [`android-app/README.md`](android-app/README.md).
+Potem dopisz angielskie teksty w [`www/en.js`](android-app/www/en.js), sprawdź je poleceniem `node --test android-app/i18n.test.mjs`
+i zbuduj aplikację od nowa. Pełny opis jest w [`android-app/README.md`](android-app/README.md).
 
 ## Makieta strony
 
@@ -132,7 +135,7 @@ Po otwarciu aplikacja pyta o dane te usługi, większość raz dziennie:
 | Frankfurter, `api.frankfurter.dev` | kurs EUR/PLN |
 | Hiszpański rząd, `sedeaplicaciones.minetur.gob.es` | ceny benzyny w prowincji Malaga |
 | Wikimedia, `api.wikimedia.org` | wydarzenie z historii z tego samego dnia roku |
-| MyMemory, `api.mymemory.translated.net` | polskie tłumaczenie tego wydarzenia |
+| MyMemory, `api.mymemory.translated.net` | polskie albo angielskie tłumaczenie tego wydarzenia |
 | Google Fonts, `fonts.googleapis.com` i `fonts.gstatic.com` | czcionka Inter |
 | GitHub, `api.github.com` | nowe wersje, najwyżej co 6 godzin; pobiera je dopiero za Twoją zgodą |
 
@@ -177,7 +180,6 @@ synchronizują się z jego edytorem, więc nie przepisuj opublikowanej historii.
 
 Rozwijany. Znane ograniczenia:
 
-- Aplikacja i jej treść są tylko po polsku.
 - Powstała na jeden wyjazd. Przed innym trzeba też zmienić kilka rzeczy w kodzie, zobacz [Zmiana planu wyjazdu](#zmiana-planu-wyjazdu).
 - Na Androidzie 7.0 i starszym aplikacja pokaże nową wersję, ale jej nie pobierze, bo tak stary system nie uznaje certyfikatu serwera
   GitHuba z plikami. Zainstaluj tam nowy plik APK ręcznie.
