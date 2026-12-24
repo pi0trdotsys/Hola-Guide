@@ -41,6 +41,7 @@ Aplikacja sama sprawdza na GitHubie, czy jest nowsze wydanie (przy otwarciu, naj
 
 - Kod: `android/app/src/main/java/pl/hiszpania/przewodnik/update/`. Plik musi pochodzić z wydań tego repozytorium, zgadzać się z sumą SHA-256 z GitHuba i mieć ten sam podpis co zainstalowana aplikacja.
 - Każde wydanie musi mieć wyższe `versionCode` i `versionName` (`android/app/build.gradle`), tag `v<versionName>`, plik APK i opis zmian. Zmiany zapisuj w [`CHANGELOG.md`](../CHANGELOG.md).
+- Resztę robi workflow [Release](../.github/workflows/release.yml): buduje, podpisuje i publikuje. Potrzebuje klucza w sekretach Actions, a bez listy zmian albo z innym kluczem odmawia.
 - Wersja 1.5.0 i starsze nie mają tej funkcji, więc 1.6.0 trzeba raz zainstalować ręcznie.
 
 ## Podpisywanie

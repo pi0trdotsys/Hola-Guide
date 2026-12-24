@@ -29,7 +29,7 @@ The original brief asked for mockups in TypeScript in a minimal "Fancy Tech" sty
 
 ## Getting started
 
-Android: download the APK from the [latest release](https://github.com/pi0trdotsys/Hola-Guide/releases/latest) (`Hola-Guide.apk`).
+Android: download the APK from the [latest release](https://github.com/pi0trdotsys/Hola-Guide/releases/latest).
 
 Run the web version locally (Node.js and npm required, [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)):
 

@@ -29,7 +29,7 @@ Dokumentacja implementacyjna: [`DOCS/SPEC.md`](DOCS/SPEC.md).
 
 ## Jak zacząć
 
-Android: pobierz APK z [najnowszego wydania](https://github.com/pi0trdotsys/Hola-Guide/releases/latest) (`Hola-Guide.apk`).
+Android: pobierz APK z [najnowszego wydania](https://github.com/pi0trdotsys/Hola-Guide/releases/latest).
 
 Uruchomienie wersji webowej lokalnie (wymagane Node.js i npm, [instalacja przez nvm](https://github.com/nvm-sh/nvm#installing-and-updating)):
 
