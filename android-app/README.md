@@ -37,6 +37,14 @@ Wynik: `android/app/build/outputs/apk/release/app-release.apk`
 
 ## Podpisywanie
 
-Klucz do podpisywania: `android/release.keystore`
-- alias: `hiszpania`
-- hasło (store i key): `hiszpania2025`
+Klucz (`android/release.keystore`) i hasła nie trafiają do repozytorium. Gradle czyta je
+z pliku `android/keystore.properties`, który Git pomija:
+
+```properties
+storeFile=release.keystore
+storePassword=...
+keyAlias=hiszpania
+keyPassword=...
+```
+
+Bez tego pliku `assembleRelease` zbuduje APK bez podpisu.
