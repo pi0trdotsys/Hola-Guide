@@ -7,7 +7,8 @@ import vm from "node:vm";
 const read = (file) => readFileSync(new URL(`./www/${file}`, import.meta.url), "utf8");
 const app = read("app.js");
 /** Kawałek app.js od [from] do najbliższego [to]: cały plik potrzebuje przeglądarki. */
-const part = (from, to) => app.slice(app.indexOf(from), app.indexOf(to, app.indexOf(from)) + to.length);
+const part = (from, to) =>
+  app.slice(app.indexOf(from), app.indexOf(to, app.indexOf(from)) + to.length);
 
 for (const slowest of ["malaga", "tolox", "estepona"]) {
   test(`każdy dzień ma pogodę swojego miasta, gdy ostatnia odpowiada ${slowest}`, async () => {
