@@ -440,7 +440,10 @@ async function refreshWeather() {
         const r = await fetch(url);
         const j = await r.json();
         if (j && j.daily && j.daily.time) {
+          // Prognoza obejmuje 16 dni, a w tym mieście jesteśmy tylko w część z nich.
+          const here = new Set(c.days.map((d) => d.date));
           j.daily.time.forEach((date, i) => {
+            if (!here.has(date)) return;
             const code = j.daily.weather_code[i];
             const w = WMO[code] || ["🌡️", "Zmienna"];
             byDate[date] = {
